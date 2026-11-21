@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Each member's card scans, in a folder named by their user id. Private: only the cards.scan route
+        // serves them, and only to their owner. Point SCANS_ROOT elsewhere to keep them outside the app.
+        'scans' => [
+            'driver' => 'local',
+            'root' => env('SCANS_ROOT', storage_path('app/private/scans')),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

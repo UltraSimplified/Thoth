@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -147,9 +148,9 @@ class CalendarController extends Controller
             'resonance' => ['nullable', Rule::in(['yes', 'no'])],
         ]);
 
-        $page = $this->filteredDays($filters)
-            ->simplePaginate(self::LIST_PAGE_SIZE)
-            ->withQueryString();
+        $page = filled($filters['q'] ?? null)
+            ? $this->searchedDays($filters, (string) $filters['q'])
+            : $this->filteredDays($filters)->simplePaginate(self::LIST_PAGE_SIZE)->withQueryString();
 
         $birthRoles = $catalog->birthRoles();
 
@@ -162,7 +163,7 @@ class CalendarController extends Controller
                 'elements' => self::ELEMENTS,
                 'planets' => Card::query()->whereNotNull('planet')->distinct()->orderBy('planet')->pluck('planet')->values(),
                 'signs' => Card::query()->whereNotNull('sign')->distinct()->orderBy('sign')->pluck('sign')->values(),
-                'themes' => Theme::query()->orderBy('name')->pluck('name')->values(),
+                'themes' => Theme::sortedNames(),
             ],
             'days' => [
                 'data' => $page->getCollection()->map(fn (Day $day): array => $this->listRow($day, $catalog, $birthRoles))->values()->all(),
@@ -173,7 +174,48 @@ class CalendarController extends Controller
     }
 
     /**
-     * Apply the list filters. Card filters look at the main card only, because jumpers never enter the main statistics.
+     * The days matching a search, a page at a time. The notes are encrypted, so SQL cannot search them: the other
+     * filters run in the database, then the member's decrypted notes are matched here, ignoring case. A member has
+     * a few hundred days a year, so matching them in memory stays quick.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Paginator<int, Day>
+     */
+    private function searchedDays(array $filters, string $term): Paginator
+    {
+        $matches = $this->filteredDays($filters)
+            ->get()
+            ->filter(fn (Day $day): bool => $this->mentions($day, $term))
+            ->values();
+
+        $currentPage = Paginator::resolveCurrentPage();
+
+        // One more than a page, so the paginator can tell whether there is a next page.
+        $items = $matches->slice(($currentPage - 1) * self::LIST_PAGE_SIZE, self::LIST_PAGE_SIZE + 1)->values();
+
+        return (new Paginator($items, self::LIST_PAGE_SIZE, $currentPage, ['path' => Paginator::resolveCurrentPath()]))
+            ->withQueryString();
+    }
+
+    /**
+     * Whether the term appears, in any case, in the day's event note, outcome, question or interpretation notes.
+     */
+    private function mentions(Day $day, string $term): bool
+    {
+        $texts = [$day->event_note, $day->outcome_note, $day->reading?->question, $day->reading?->interpretation_notes];
+
+        foreach ($texts as $text) {
+            if ($text !== null && mb_stripos($text, $term) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Apply the list filters other than the text search. Card filters look at the main card only, because jumpers
+     * never enter the main statistics.
      *
      * @param  array<string, mixed>  $filters
      * @return Builder<Day>
@@ -192,24 +234,12 @@ class CalendarController extends Controller
             $query->where('date', '<=', $filters['to']);
         }
 
-        if (filled($filters['q'] ?? null)) {
-            $term = '%'.$filters['q'].'%';
-
-            $query->where(function ($search) use ($term): void {
-                $search->where('event_note', 'like', $term)
-                    ->orWhere('outcome_note', 'like', $term)
-                    ->orWhereHas('reading', fn ($reading) => $reading
-                        ->where('question', 'like', $term)
-                        ->orWhere('interpretation_notes', 'like', $term));
-            });
-        }
-
         if (($filters['resonance'] ?? null) !== null) {
             $query->where('resonated', $filters['resonance'] === 'yes');
         }
 
         if (filled($filters['theme'] ?? null)) {
-            $query->whereHas('themes', fn ($themes) => $themes->whereRaw('LOWER(name) = ?', [mb_strtolower($filters['theme'])]));
+            $query->whereHas('themes', fn ($themes) => $themes->where('name_hash', Theme::nameHashForCurrentMember($filters['theme'])));
         }
 
         $cardFilters = array_filter(

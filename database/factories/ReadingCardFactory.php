@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Card;
 use App\Models\Reading;
 use App\Models\ReadingCard;
+use App\Models\Scopes\MemberScope;
 use App\ReadingCardKind;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,6 +23,9 @@ class ReadingCardFactory extends Factory
     {
         return [
             'reading_id' => Reading::factory(),
+            'user_id' => fn (array $attributes): int => (int) Reading::withoutGlobalScope(MemberScope::class)
+                ->whereKey($attributes['reading_id'])
+                ->value('user_id'),
             'card_id' => Card::factory(),
             'kind' => ReadingCardKind::Jumper,
             'position' => 1,

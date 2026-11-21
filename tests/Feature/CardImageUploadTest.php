@@ -2,6 +2,8 @@
 
 use App\Models\Card;
 use App\Models\User;
+use App\Models\UserCard;
+use App\Services\MemberDeck;
 use Database\Seeders\DeckSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -9,67 +11,84 @@ use Illuminate\Support\Facades\Storage;
 beforeEach(function () {
     $this->seed(DeckSeeder::class);
     $this->user = User::factory()->create();
-    Storage::fake('public');
+    $this->actingAs($this->user);
+    $this->aeon = Card::where('slug', 'the-aeon')->sole();
+    Storage::fake('scans');
 });
 
-it('replaces a card image with an uploaded scan, cropped and resized like an import', function () {
-    $this->actingAs($this->user)
-        ->post(route('cards.image.update', 'the-aeon'), [
-            'image' => UploadedFile::fake()->image('scan.png', 600, 1000),
-        ])
-        ->assertRedirect();
+it('stores an uploaded scan in the member\'s own folder, cropped and resized like an import', function () {
+    $this->post(route('cards.image.update', 'the-aeon'), [
+        'image' => UploadedFile::fake()->image('scan.png', 600, 1000),
+    ])->assertRedirect();
 
-    Storage::disk('public')->assertExists('cards/the-aeon.webp');
-    Storage::disk('public')->assertExists('cards/thumbs/the-aeon.webp');
+    $folder = (string) $this->user->id;
+    Storage::disk('scans')->assertExists("{$folder}/the-aeon.webp");
+    Storage::disk('scans')->assertExists("{$folder}/thumbs/the-aeon.webp");
 
-    $full = getimagesizefromstring(Storage::disk('public')->get('cards/the-aeon.webp'));
-    $thumbnail = getimagesizefromstring(Storage::disk('public')->get('cards/thumbs/the-aeon.webp'));
+    $full = getimagesizefromstring(Storage::disk('scans')->get("{$folder}/the-aeon.webp"));
+    $thumbnail = getimagesizefromstring(Storage::disk('scans')->get("{$folder}/thumbs/the-aeon.webp"));
 
     expect($full[0])->toBe(800)
         ->and($thumbnail[0])->toBe(200);
 });
 
-it('serves the new image from a new address so the browser does not keep the old one', function () {
-    Storage::disk('public')->put('cards/the-aeon.webp', 'old scan');
-    $before = Card::where('slug', 'the-aeon')->sole()->imageUrl();
+it('gives each new scan a new address so the browser does not keep the old one', function () {
+    $upload = fn () => $this->post(route('cards.image.update', 'the-aeon'), [
+        'image' => UploadedFile::fake()->image('scan.png', 600, 1000),
+    ]);
 
-    $this->actingAs($this->user)
-        ->post(route('cards.image.update', 'the-aeon'), [
-            'image' => UploadedFile::fake()->image('scan.png', 600, 1000),
-        ]);
+    $none = $this->aeon->imageUrl();
+    $upload();
+    $first = $this->aeon->imageUrl();
+    $upload();
+    $second = $this->aeon->imageUrl();
 
-    $after = Card::where('slug', 'the-aeon')->sole()->imageUrl();
+    expect($none)->toBe(asset('images/card-back.svg'))
+        ->and($first)->toStartWith(route('cards.scan', ['card' => 'the-aeon', 'size' => 'full']).'?v=')
+        ->and($second)->toStartWith(route('cards.scan', ['card' => 'the-aeon', 'size' => 'full']).'?v=')
+        ->and($second)->not->toBe($first);
+});
 
-    expect($before)->toEndWith('/storage/cards/the-aeon.webp?v=0')
-        ->and($after)->toEndWith('/storage/cards/the-aeon.webp?v=1');
+it('leaves another member\'s image of the card alone', function () {
+    $other = User::factory()->create();
+    $theirs = UserCard::factory()->for($other)->for($this->aeon)->scanned()->create();
+    Storage::disk('scans')->put("{$other->id}/the-aeon.webp", 'their scan');
+
+    $this->post(route('cards.image.update', 'the-aeon'), [
+        'image' => UploadedFile::fake()->image('scan.png', 600, 1000),
+    ])->assertRedirect();
+
+    expect(Storage::disk('scans')->get("{$other->id}/the-aeon.webp"))->toBe('their scan')
+        ->and(UserCard::withoutGlobalScopes()->find($theirs->id)->scan_token)->toBe($theirs->scan_token);
 });
 
 it('refuses a file that is not an image and keeps the existing image', function () {
-    Storage::disk('public')->put('cards/the-aeon.webp', 'old scan');
+    $token = app(MemberDeck::class)->recordScan($this->aeon);
+    Storage::disk('scans')->put("{$this->user->id}/the-aeon.webp", 'old scan');
 
-    $this->actingAs($this->user)
-        ->post(route('cards.image.update', 'the-aeon'), [
-            'image' => UploadedFile::fake()->create('notes.txt', 10, 'text/plain'),
-        ])
-        ->assertSessionHasErrors('image');
+    $this->post(route('cards.image.update', 'the-aeon'), [
+        'image' => UploadedFile::fake()->create('notes.txt', 10, 'text/plain'),
+    ])->assertSessionHasErrors('image');
 
-    expect(Storage::disk('public')->get('cards/the-aeon.webp'))->toBe('old scan');
+    expect(Storage::disk('scans')->get("{$this->user->id}/the-aeon.webp"))->toBe('old scan')
+        ->and(app(MemberDeck::class)->scanToken($this->aeon))->toBe($token);
 });
 
 it('refuses an image that cannot be decoded', function () {
-    $this->actingAs($this->user)
-        ->post(route('cards.image.update', 'the-aeon'), [
-            'image' => UploadedFile::fake()->createWithContent('truncated.png', "\x89PNG\r\n\x1a\n"),
-        ])
-        ->assertSessionHasErrors('image');
+    $this->post(route('cards.image.update', 'the-aeon'), [
+        'image' => UploadedFile::fake()->createWithContent('truncated.png', "\x89PNG\r\n\x1a\n"),
+    ])->assertSessionHasErrors('image');
 
-    Storage::disk('public')->assertMissing('cards/the-aeon.webp');
+    Storage::disk('scans')->assertMissing("{$this->user->id}/the-aeon.webp");
+    expect(app(MemberDeck::class)->scanToken($this->aeon))->toBeNull();
 });
 
-it('requires a signed-in user to replace a card image', function () {
+it('requires a signed-in member to replace a card image', function () {
+    auth()->forgetGuards();
+
     $this->post(route('cards.image.update', 'the-aeon'), [
         'image' => UploadedFile::fake()->image('scan.png', 600, 1000),
     ])->assertRedirect(route('login'));
 
-    Storage::disk('public')->assertMissing('cards/the-aeon.webp');
+    expect(Storage::disk('scans')->allFiles())->toBe([]);
 });

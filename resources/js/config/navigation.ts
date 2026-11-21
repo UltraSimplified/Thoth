@@ -1,7 +1,6 @@
 import {
     calendar,
     cards,
-    imports,
     notes,
     settings,
     stats,
@@ -16,7 +15,6 @@ import {
     Settings as SettingsIcon,
     Sun,
     Tags,
-    Upload,
 } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
@@ -86,14 +84,6 @@ export const navigation: NavItem[] = [
         href: themes.url(),
         icon: Tags,
         group: 'journal',
-        tabBar: false,
-    },
-    {
-        label: 'Import',
-        component: 'Import',
-        href: imports.url(),
-        icon: Upload,
-        group: 'system',
         tabBar: false,
     },
     {

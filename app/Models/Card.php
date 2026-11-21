@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use App\CardImageSize;
 use App\Sephira;
+use App\Services\MemberDeck;
 use App\Suit;
 use Database\Factories\CardFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -32,10 +33,8 @@ use Illuminate\Support\Facades\Storage;
  * @property Sephira|null $sephira
  * @property int|null $tree_path
  * @property string $thothreadings_url
- * @property string|null $personal_note
- * @property int $image_version Increases each time the card's scan is replaced
  */
-#[Fillable(['slug', 'name', 'title', 'arcana', 'suit', 'rank', 'number', 'element', 'sub_element', 'hebrew_letter', 'planet', 'sign', 'decan', 'zodiac_span_from', 'zodiac_span_to', 'quadrant', 'sephira', 'tree_path', 'thothreadings_url', 'personal_note'])]
+#[Fillable(['slug', 'name', 'title', 'arcana', 'suit', 'rank', 'number', 'element', 'sub_element', 'hebrew_letter', 'planet', 'sign', 'decan', 'zodiac_span_from', 'zodiac_span_to', 'quadrant', 'sephira', 'tree_path', 'thothreadings_url'])]
 class Card extends Model
 {
     /** @use HasFactory<CardFactory> */
@@ -110,30 +109,18 @@ class Card extends Model
     }
 
     /**
-     * Full-size card image URL, or the card-back placeholder while the scan is missing.
+     * The signed-in member's full-size scan of the card, or the card back while they have none.
      */
     public function imageUrl(): string
     {
-        return $this->imageUrlFor('cards/'.$this->slug.'.webp');
+        return app(MemberDeck::class)->imageUrl($this, CardImageSize::Full);
     }
 
     /**
-     * Thumbnail card image URL, or the card-back placeholder while the scan is missing.
+     * The signed-in member's thumbnail of the card, or the card back while they have no scan.
      */
     public function thumbnailUrl(): string
     {
-        return $this->imageUrlFor('cards/thumbs/'.$this->slug.'.webp');
-    }
-
-    /**
-     * The stored image, versioned by how many times the scan has been replaced, so a new scan is not shown from the browser's cache.
-     */
-    private function imageUrlFor(string $path): string
-    {
-        if (! Storage::disk('public')->exists($path)) {
-            return asset('images/card-back.svg');
-        }
-
-        return Storage::disk('public')->url($path).'?v='.$this->image_version;
+        return app(MemberDeck::class)->imageUrl($this, CardImageSize::Thumbnail);
     }
 }

@@ -144,7 +144,7 @@ Without `q`, the calendar list keeps its SQL `simplePaginate`. With `q`, it runs
 
 Each migration reads and writes through the query builder only, so it doesn't depend on how the models change later.
 
-1. **`add_member_columns`.** It first checks a precondition: if any day, theme, setting, card note or scan exists, there must be exactly one user. Otherwise it throws, naming the problem, before changing anything. It then:
+1. **`add_member_columns`.** It first checks a precondition: if any day, theme, setting, card note or scan exists (a scan being a card whose `image_version` is above 0), there must be exactly one user. Otherwise it throws, naming the problem, before changing anything. It then:
     - adds `users.is_admin` (default false)
     - adds a nullable `user_id` foreign key to the five tables
     - adds a nullable `themes.name_hash`

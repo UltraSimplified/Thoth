@@ -39,7 +39,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'theme' => app(AppSettings::class)->theme()->value,
+            'theme' => app(AppSettings::class)->themeForVisitor()->value,
             'auth' => [
                 'user' => $request->user(),
             ],

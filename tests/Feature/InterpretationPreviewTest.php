@@ -8,6 +8,7 @@ use Database\Seeders\DeckSeeder;
 beforeEach(function () {
     $this->seed(DeckSeeder::class);
     $this->user = User::factory()->create();
+    $this->actingAs($this->user);
 });
 
 function readingWithNotes(string $date, string $slug, ?string $notes): Day

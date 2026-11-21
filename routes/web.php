@@ -4,7 +4,6 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\DayController;
 use App\Http\Controllers\ExportController;
-use App\Http\Controllers\ImportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\RestoreController;
 use App\Http\Controllers\SettingsController;
@@ -37,14 +36,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/cards/{card}', [CardController::class, 'show'])->name('cards.show');
     Route::put('/cards/{card}/note', [CardController::class, 'updateNote'])->name('cards.note.update');
     Route::post('/cards/{card}/image', [CardController::class, 'updateImage'])->name('cards.image.update');
+    Route::get('/cards/{card}/scan/{size}', [CardController::class, 'scan'])
+        ->name('cards.scan')
+        ->whereIn('size', ['full', 'thumb']);
 
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
 
     Route::get('/stats', [StatsController::class, 'show'])->name('stats');
     Route::inertia('/themes', 'Themes')->name('themes');
-    Route::get('/import', [ImportController::class, 'show'])->name('imports');
-    Route::post('/import/review', [ImportController::class, 'review'])->name('imports.review');
-    Route::post('/import', [ImportController::class, 'store'])->name('imports.store');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');

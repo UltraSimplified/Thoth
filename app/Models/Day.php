@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToMember;
 use Carbon\CarbonInterface;
 use Database\Factories\DayFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property int $user_id The member this record belongs to
  * @property Carbon $date
  * @property string|null $event_note
  * @property string|null $outcome_note
@@ -22,7 +24,7 @@ use Illuminate\Support\Carbon;
 class Day extends Model
 {
     /** @use HasFactory<DayFactory> */
-    use HasFactory;
+    use BelongsToMember, HasFactory;
 
     /**
      * Morning fields (the reading, its jumpers, clarifiers and the event note) stay editable for this many days after the date.
@@ -45,6 +47,8 @@ class Day extends Model
     protected function casts(): array
     {
         return [
+            'event_note' => 'encrypted',
+            'outcome_note' => 'encrypted',
             'date' => 'date:Y-m-d',
             'resonated' => 'boolean',
         ];

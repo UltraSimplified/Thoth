@@ -5,12 +5,15 @@ use App\Models\Day;
 use App\Models\ReadingCard;
 use App\Models\Theme;
 use App\Models\User;
+use App\Models\UserCard;
+use App\Services\MemberDeck;
 use Database\Seeders\DeckSeeder;
 use Illuminate\Http\UploadedFile;
 
 beforeEach(function () {
     $this->seed(DeckSeeder::class);
     $this->user = User::factory()->create();
+    $this->actingAs($this->user);
 });
 
 /**
@@ -38,7 +41,7 @@ function recordedDay(): Day
 
     $day->themes()->attach(Theme::create(['name' => 'Work']));
 
-    Card::where('slug', 'the-aeon')->update(['personal_note' => 'Renewal']);
+    app(MemberDeck::class)->saveNote(Card::where('slug', 'the-aeon')->sole(), 'Renewal');
 
     return $day;
 }
@@ -98,7 +101,7 @@ it('restores a backup this app exported, bringing back the same days and notes',
     $backup = $this->actingAs($this->user)->get(route('export.json'))->getContent();
 
     Day::query()->delete();
-    Card::query()->update(['personal_note' => null]);
+    UserCard::query()->get()->each->delete();
 
     $this->actingAs($this->user)
         ->post(route('restore.store'), ['backup' => UploadedFile::fake()->createWithContent('backup.json', $backup)])
@@ -112,7 +115,7 @@ it('restores a backup this app exported, bringing back the same days and notes',
         ->and($day->themes->pluck('name')->all())->toBe(['Work'])
         ->and($day->reading->card->slug)->toBe('the-tower')
         ->and($day->reading->jumpers->map(fn ($entry) => $entry->card->slug)->all())->toBe(['the-moon'])
-        ->and(Card::where('slug', 'the-aeon')->sole()->personal_note)->toBe('Renewal');
+        ->and(app(MemberDeck::class)->note(Card::where('slug', 'the-aeon')->sole()))->toBe('Renewal');
 });
 
 it('restores over an existing day with the same date', function () {
@@ -160,4 +163,49 @@ it('refuses a backup from a version it does not understand', function () {
     $this->actingAs($this->user)
         ->post(route('restore.store'), ['backup' => UploadedFile::fake()->createWithContent('backup.json', $backup)])
         ->assertSessionHasErrors('version');
+});
+
+it('exports only the signed-in member\'s days and notes, with the notes readable', function () {
+    recordedDay();
+
+    $other = User::factory()->create();
+    $this->actingAs($other);
+    Day::factory()->onDate('2026-02-05')->create(['event_note' => 'Someone else\'s secret']);
+    app(MemberDeck::class)->saveNote(Card::where('slug', 'the-sun')->sole(), 'Not yours to read');
+
+    $this->actingAs($this->user);
+    $json = $this->get(route('export.json'))->json();
+    $daysCsv = $this->get(route('export.days'))->getContent();
+    $notesCsv = $this->get(route('export.card-notes'))->getContent();
+
+    expect($json['days'])->toHaveCount(1)
+        ->and($json['days'][0]['event_note'])->toBe('Post late')
+        ->and($json['card_notes'])->toBe([['card' => 'the-aeon', 'note' => 'Renewal']])
+        ->and(json_encode($json))->not->toContain('secret')->not->toContain('Not yours')
+        ->and($daysCsv)->not->toContain('secret')
+        ->and($notesCsv)->not->toContain('Not yours');
+});
+
+it('restores another member\'s export as the restoring member\'s own copies, leaving the exporter alone', function () {
+    recordedDay();
+    $backup = $this->get(route('export.json'))->getContent();
+
+    $other = User::factory()->create();
+    $this->actingAs($other)
+        ->post(route('restore.store'), ['backup' => UploadedFile::fake()->createWithContent('backup.json', $backup)])
+        ->assertRedirect(route('settings'));
+
+    $theirs = Day::where('date', '2026-02-05')->sole();
+    expect($theirs->user_id)->toBe($other->id)
+        ->and($theirs->event_note)->toBe('Post late')
+        ->and($theirs->reading->user_id)->toBe($other->id)
+        ->and($theirs->themes->pluck('name')->all())->toBe(['Work'])
+        ->and($theirs->themes->first()->user_id)->toBe($other->id)
+        ->and(app(MemberDeck::class)->note(Card::where('slug', 'the-aeon')->sole()))->toBe('Renewal');
+
+    $this->actingAs($this->user);
+    $mine = Day::where('date', '2026-02-05')->sole();
+    expect($mine->id)->not->toBe($theirs->id)
+        ->and($mine->event_note)->toBe('Post late')
+        ->and(Day::count())->toBe(1);
 });

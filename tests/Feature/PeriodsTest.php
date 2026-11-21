@@ -1,12 +1,15 @@
 <?php
 
 use App\Models\Day;
+use App\Models\User;
 use App\SeasonDefinition;
 use App\Services\AppSettings;
 use App\Stats\Period;
 use App\Stats\PeriodKind;
 use App\Stats\Periods;
 use Carbon\CarbonImmutable;
+
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
 
 function periodOn(PeriodKind $kind, string $date, ?SeasonDefinition $seasons = null): Period
 {

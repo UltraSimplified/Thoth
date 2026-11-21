@@ -9,6 +9,7 @@ use Database\Seeders\DeckSeeder;
 beforeEach(function () {
     $this->seed(DeckSeeder::class);
     $this->user = User::factory()->create();
+    $this->actingAs($this->user);
 });
 
 function drawnOn(string $date, string $slug): Day

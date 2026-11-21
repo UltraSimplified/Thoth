@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Card;
+use App\Models\User;
 use App\Sephira;
+use App\Services\MemberDeck;
 use App\Suit;
 use Database\Seeders\DeckSeeder;
 
@@ -71,11 +73,12 @@ it('gives every card its own thothreadings page', function () {
         ->and($urls->every(fn (string $url): bool => str_starts_with($url, 'https://thothreadings.com/blog/')))->toBeTrue();
 });
 
-it('keeps personal notes when run again', function () {
-    Card::where('slug', 'the-aeon')->sole()->update(['personal_note' => 'Renewal, not an ending.']);
+it('keeps members\' card notes when run again', function () {
+    $this->actingAs(User::factory()->create());
+    app(MemberDeck::class)->saveNote(Card::where('slug', 'the-aeon')->sole(), 'Renewal, not an ending.');
 
     $this->seed(DeckSeeder::class);
 
     expect(Card::count())->toBe(78)
-        ->and(Card::where('slug', 'the-aeon')->sole()->personal_note)->toBe('Renewal, not an ending.');
+        ->and(app(MemberDeck::class)->note(Card::where('slug', 'the-aeon')->sole()))->toBe('Renewal, not an ending.');
 });

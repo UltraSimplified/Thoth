@@ -1,8 +1,9 @@
 <?php
 
 use App\Models\Card;
+use App\Models\User;
+use App\Models\UserCard;
 use Database\Seeders\DeckSeeder;
-use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => $this->seed(DeckSeeder::class));
 
@@ -17,18 +18,21 @@ it('writes major arcana numbers in Roman numerals', function (string $slug, ?str
     ['ace-of-wands', null],
 ]);
 
-it('shows the card-back placeholder while a scan is missing', function () {
-    Storage::fake('public');
+it('shows the card-back placeholder while the member has no scan', function () {
+    $this->actingAs(User::factory()->create());
+    $aeon = Card::where('slug', 'the-aeon')->sole();
 
-    expect(Card::where('slug', 'the-aeon')->sole()->imageUrl())->toBe(asset('images/card-back.svg'));
+    expect($aeon->imageUrl())->toBe(asset('images/card-back.svg'))
+        ->and($aeon->thumbnailUrl())->toBe(asset('images/card-back.svg'));
 });
 
-it('links to the stored scan once it exists', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('cards/the-aeon.webp', 'image');
+it('links to the member\'s scan, by size and token, once they have one', function () {
+    $this->actingAs(User::factory()->create());
+    $aeon = Card::where('slug', 'the-aeon')->sole();
+    $token = UserCard::factory()->for($aeon)->scanned()->create()->scan_token;
 
-    expect(Card::where('slug', 'the-aeon')->sole()->imageUrl())
-        ->toContain('/storage/cards/the-aeon.webp');
+    expect($aeon->imageUrl())->toBe(route('cards.scan', ['card' => 'the-aeon', 'size' => 'full', 'v' => $token]))
+        ->and($aeon->thumbnailUrl())->toBe(route('cards.scan', ['card' => 'the-aeon', 'size' => 'thumb', 'v' => $token]));
 });
 
 it('routes card pages by slug', function () {

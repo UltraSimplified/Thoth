@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Card;
+use App\Services\MemberDeck;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -42,7 +43,7 @@ class CardResource extends JsonResource
             'sephiraLabel' => $this->sephira?->label(),
             'treePath' => $this->tree_path,
             'thothreadingsUrl' => $this->thothreadings_url,
-            'personalNote' => $this->personal_note,
+            'personalNote' => app(MemberDeck::class)->note($this->resource),
             'imageUrl' => $this->imageUrl(),
             'thumbnailUrl' => $this->thumbnailUrl(),
         ];

@@ -1,9 +1,22 @@
 <?php
 
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\AppSettings;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('shows the login page to guests', function () {
     $this->get(route('login'))->assertOk();
+});
+
+it('shows guests the System theme without reading any member\'s settings', function () {
+    $member = User::factory()->create();
+    Setting::factory()->for($member)->create(['key' => AppSettings::THEME, 'value' => 'dark']);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('<meta name="theme-preference" content="system">', false)
+        ->assertInertia(fn (Assert $page) => $page->where('theme', 'system'));
 });
 
 it('logs a user in with valid credentials', function () {

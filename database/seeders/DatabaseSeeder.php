@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('Set SEED_OWNER_PASSWORD in .env before seeding the owner account.');
         }
 
-        User::factory()->create([
+        User::factory()->admin()->create([
             'name' => 'Robin',
             'email' => 'robin@ultrasimplified.com',
             'password' => $password,

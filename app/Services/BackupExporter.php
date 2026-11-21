@@ -2,19 +2,23 @@
 
 namespace App\Services;
 
-use App\Models\Card;
 use App\Models\Day;
 use App\Models\ReadingCard;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Builds the backup and the two CSV exports (spec 4.11): days with their readings, jumpers, clarifiers and
- * themes, and card notes. Card slugs identify cards, so a backup restores onto any copy of the same deck.
+ * Builds the signed-in member's backup and their two CSV exports (spec 4.10): days with their readings,
+ * jumpers, clarifiers and themes, and card notes, all in readable form. Card slugs identify cards, so a backup
+ * restores onto any copy of the same deck, for any member.
  */
 final class BackupExporter
 {
     public const VERSION = 1;
+
+    public function __construct(
+        private readonly MemberDeck $deck,
+    ) {}
 
     /**
      * The backup as JSON text, ready to download or write to disk.
@@ -34,13 +38,10 @@ final class BackupExporter
             'version' => self::VERSION,
             'exported_at' => CarbonImmutable::now()->toIso8601String(),
             'days' => $this->days()->map(fn (Day $day): array => $this->dayToArray($day))->values()->all(),
-            'card_notes' => Card::query()
-                ->whereNotNull('personal_note')
-                ->orderBy('slug')
-                ->get(['slug', 'personal_note'])
-                ->map(fn (Card $card): array => ['card' => $card->slug, 'note' => $card->personal_note])
-                ->values()
-                ->all(),
+            'card_notes' => array_map(
+                fn (array $entry): array => ['card' => $entry['card']->slug, 'note' => $entry['note']],
+                $this->deck->notes(),
+            ),
         ];
     }
 
@@ -78,8 +79,8 @@ final class BackupExporter
     {
         $rows = [['card', 'name', 'note']];
 
-        foreach (Card::query()->whereNotNull('personal_note')->orderBy('slug')->get(['slug', 'name', 'personal_note']) as $card) {
-            $rows[] = [$card->slug, $card->name, $card->personal_note];
+        foreach ($this->deck->notes() as $entry) {
+            $rows[] = [$entry['card']->slug, $entry['card']->name, $entry['note']];
         }
 
         return $this->csv($rows);

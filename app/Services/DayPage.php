@@ -44,7 +44,7 @@ final class DayPage
                 'morningUntil' => $lockDay->editableUntil(Day::MORNING_EDIT_DAYS),
             ],
             'cards' => $this->cards->all(),
-            'themeNames' => Theme::query()->orderBy('name')->pluck('name')->values(),
+            'themeNames' => Theme::sortedNames(),
             'tree' => $this->treeData($day),
             'journalUrl' => Day::journalUrlFor($date),
             'showJournalReminder' => ! $this->settings->journalTimezoneConfirmed(),

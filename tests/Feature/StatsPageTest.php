@@ -14,6 +14,7 @@ beforeEach(function () {
     $this->seed(DeckSeeder::class);
     Date::setTestNow(CarbonImmutable::parse('2026-11-20 09:00', 'Europe/London'));
     $this->user = User::factory()->create();
+    $this->actingAs($this->user);
 });
 
 afterEach(fn () => Date::setTestNow());
@@ -181,5 +182,7 @@ it('rejects a period or date it does not understand', function () {
 });
 
 it('keeps the page private', function () {
+    auth()->forgetGuards();
+
     $this->get(route('stats'))->assertRedirect(route('login'));
 });

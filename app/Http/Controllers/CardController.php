@@ -2,21 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\CardImageSize;
 use App\Models\Card;
 use App\Models\Day;
 use App\Models\Reading;
 use App\Models\ReadingCard;
+use App\Models\Scopes\MemberScope;
 use App\Services\AppSettings;
 use App\Services\CardCatalog;
 use App\Services\CardImageStore;
+use App\Services\MemberDeck;
 use App\Services\TreePlacement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class CardController extends Controller
 {
@@ -54,17 +59,37 @@ class CardController extends Controller
     }
 
     /**
-     * Save the personal note as the owner types. The change applies to every day the card appears on.
+     * Save the member's note as they type. The change applies to every day the card appears on.
      */
-    public function updateNote(Request $request, Card $card): HttpResponse
+    public function updateNote(Request $request, Card $card, MemberDeck $deck): HttpResponse
     {
         $validated = $request->validate([
             'personal_note' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $card->update(['personal_note' => $validated['personal_note'] ?? null]);
+        $deck->saveNote($card, $validated['personal_note'] ?? null);
 
         return response()->noContent();
+    }
+
+    /**
+     * The signed-in member's scan of a card. The member is never named in the URL, so it cannot ask for
+     * anyone else's. Cached privately for a year: a new scan gets a new token, and so a new URL.
+     */
+    public function scan(Card $card, string $size, MemberDeck $deck): SymfonyResponse
+    {
+        if ($deck->scanToken($card) === null) {
+            abort(404);
+        }
+
+        $disk = Storage::disk(CardImageStore::DISK);
+        $path = CardImageStore::pathFor(MemberScope::currentMemberId($card), $card, CardImageSize::from($size));
+
+        if (! $disk->exists($path)) {
+            abort(404);
+        }
+
+        return $disk->response($path, null, ['Cache-Control' => 'private, max-age=31536000, immutable']);
     }
 
     /**

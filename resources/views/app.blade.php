@@ -8,7 +8,7 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        <meta name="theme-preference" content="{{ app(\App\Services\AppSettings::class)->theme()->value }}">
+        <meta name="theme-preference" content="{{ app(\App\Services\AppSettings::class)->themeForVisitor()->value }}">
 
         <script>
             // Resolve the saved preference before Vue mounts, so the page never flashes the wrong theme.

@@ -7,9 +7,11 @@ use App\SeasonDefinition;
 use App\ThemePreference;
 use App\TreePlacementStyle;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Auth;
 
 /**
- * Typed access to the single user's preferences, stored as key/value rows in the settings table.
+ * Typed access to the signed-in member's preferences, stored as key/value rows in the settings table. Each
+ * member has their own rows; a member who has set nothing gets the defaults below.
  */
 final class AppSettings
 {
@@ -28,6 +30,15 @@ final class AppSettings
     public function theme(): ThemePreference
     {
         return ThemePreference::tryFrom(Setting::read(self::THEME, '') ?? '') ?? ThemePreference::System;
+    }
+
+    /**
+     * The theme for whoever is viewing: the signed-in member's choice, or System for a guest, whose pages read
+     * no member's settings.
+     */
+    public function themeForVisitor(): ThemePreference
+    {
+        return Auth::check() ? $this->theme() : ThemePreference::System;
     }
 
     public function birthDate(): ?CarbonImmutable

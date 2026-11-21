@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-A single-user Laravel application for logging a daily tarot card draw from the Crowley Thoth deck. Each day records the card drawn (plus any jumpers and clarifiers), an optional question, a one-line note of an event to observe, how the day played out, and a link to that day's 750words.com journal entry. The main purpose is long-term pattern analysis: suit, element and astrological counts, card frequency, position on the Tree of Life, and recurring themes across weeks, months, seasons and years.
+A Laravel application in which each member logs a daily tarot card draw from the Crowley Thoth deck. Each day records the card drawn (plus any jumpers and clarifiers), an optional question, a one-line note of an event to observe, how the day played out, and a link to that day's 750words.com journal entry. The main purpose is long-term pattern analysis: suit, element and astrological counts, card frequency, position on the Tree of Life, and recurring themes across weeks, months, seasons and years.
 
 The app runs as a web app (Laravel + Vue 3 via Inertia) and is packaged for Android with NativePHP Mobile.
 
@@ -25,7 +25,7 @@ The app runs as a web app (Laravel + Vue 3 via Inertia) and is packaged for Andr
 | Styling  | Tailwind CSS                                                                                                      |
 | Charts   | Apache ECharts via `vue-echarts` (handles the bar, radar and heat map charts the statistics need)                 |
 | Database | SQLite on both web and device                                                                                     |
-| Auth     | Single user. Registration disabled after the first user is created                                                |
+| Auth     | Members, each owning their own data. The seeded owner is the administrator; sign-up is not open yet               |
 | Mobile   | NativePHP Mobile (Android target)                                                                                 |
 | Testing  | Pest                                                                                                              |
 
@@ -81,7 +81,7 @@ Built first because every later screen uses its colour tokens and layout.
 Built straight after the shell because it needs only the seeded deck, and it proves the attribution data is correct before anything depends on it.
 
 - A card index of all 78 cards, grouped by suit.
-- **Draw counts:** wherever a card is shown (the card index, card page, picker, Today screen, day pages, calendar, Notes and the import review), a small disc counts how often it has been drawn, all time, in the role it is shown in. A main card shows its main-card draws, a jumper its jumper draws and a clarifier its clarifier draws. The card index shows the total across all roles, hover or the card page spells out the split, and the picker shows the count for the role being picked.
+- **Draw counts:** wherever a card is shown (the card index, card page, picker, Today screen, day pages, calendar and Notes), a small disc counts how often it has been drawn, all time, in the role it is shown in. A main card shows its main-card draws, a jumper its jumper draws and a clarifier its clarifier draws. The card index shows the total across all roles, hover or the card page spells out the split, and the picker shows the count for the role being picked.
 - Each card has a detail page with its image, title, attributions and a link to its reading on thothreadings.com.
 - **My notes:** your own summary of what the card means to you. There is one note per card, attached to the card itself rather than to any day.
     - It appears as a textarea about three lines deep, directly above the thothreadings link, **wherever the card is shown**: the card page, the Today screen and every day page where it is the main card.
@@ -90,7 +90,7 @@ Built straight after the shell because it needs only the seeded deck, and it pro
     - It saves automatically as you type and can be edited at any time; the day lock in 4.8 doesn't apply to it.
     - Notes are included in search, export and sync.
 - Once readings exist, the page also lists every date the card appeared (as main card, jumper or clarifier) with that day's question, event note and journal link. For a main-card appearance whose reading has interpretation notes, hovering the date shows the start of them.
-- Card images as described in section 5.
+- Card images as described in section 5: each member sees their own scans, or the card back.
 - v1 links out to thothreadings.com only. Excerpts are an optional later feature behind a setting, off by default (see section 8).
 
 ### 4.3 Tree of Life
@@ -213,50 +213,18 @@ Built after both halves of the day exist, so the rules can cover every field.
 
 - The morning fields (the reading, its jumpers, clarifiers and event note) can be edited for 7 days. At midnight at the end of the seventh day after its date, they become read-only.
 - The evening fields (outcome, resonance and themes, section 4.7) have no lock and can be edited on any day.
-- Locked morning fields show a small lock icon. There is no unlock in the UI; corrections to locked days are done through the importer's review screen or directly in the database.
+- Locked morning fields show a small lock icon. There is no unlock in the UI; corrections to locked days are made by restoring a corrected JSON backup, or directly in the database.
 
-### 4.9 Import of existing readings
+### 4.9 Calendar and history
 
-Built once the data model, jumpers, clarifiers and locking are settled, so imported days behave exactly like logged ones. Importing here also gives the calendar and statistics real data to be built against.
-
-A paste-in importer for the format of the existing reading list:
-
-```
-* FEBRUARY (4 Cups, 10 Disks, ...) = DISKS
-   * XVI — The Tower / Knight of Disks — 05/02
-   * EIGHT of WANDS — Swiftness 08/02
-   * SIX of WANDS — Victory — 3 Jun
-      * ATU XX - The Aeon
-```
-
-**Parsing rules:**
-
-- Month header lines are recognised and their hand tallies ignored (the app recalculates them).
-- Dates in `dd/mm`, `dd/m`, `d Mon` and `d Month` forms; the year is chosen on the import screen (default 2026).
-- Cards matched by suit and number, accepting digits, words and Roman numerals, "ATU" prefixes and common misspellings ("Aoen", "Heirophant").
-- Indented cards beneath a day become that day's clarifiers. Two cards on one line separated by "/" become a main card and a clarifier. On the review screen any extra card can be switched between clarifier and jumper.
-- Text in brackets or after the title that isn't the title (e.g. "Air unchallenged", "0 = 2") goes into the interpretation notes.
-
-**Review screen:** every parsed day is listed before anything is saved, with problems highlighted:
-
-- Title doesn't match the card (e.g. Seven of Disks "Success", Atu XVI "The Universe")
-- Atu number and name disagree
-- Card with no date
-- Date with no card (saved as a note-only day if confirmed)
-- Unrecognised line
-
-Each flagged line can be corrected or confirmed. Imported days arrive already locked where they are older than 7 days.
-
-### 4.10 Calendar and history
-
-Built after the import so it can be designed and tested against seven months of real days.
+Built once seven months of real days had been brought in, so it could be designed and tested against them.
 
 - **Month grid:** each day shows a small card thumbnail (on phones as well as wider screens) with a top border tinted by suit, dots for jumpers and clarifiers, and a marker for note-only days. Empty future days show a faded card-back. Tapping a day opens it, or opens the reading form with that date filled in if the day is empty.
 - **Hover:** a day whose reading has interpretation notes is marked, and hovering its card (on the grid, the list and the Notes page) shows the start of the notes in a popover. It also opens on keyboard focus, and on a tap where there is no hover, except on a grid tile, where a tap opens the day.
 - **List:** reverse-chronological days with card, question and event note, with filters for date range, suit, arcana, element, planet, sign, theme and resonance, and free-text search across questions, notes and interpretations.
 - A switch at the top toggles between grid and list, and the app remembers the last one used.
 
-### 4.11 Export
+### 4.10 Export
 
 Built last in the core log, once every kind of data it covers exists.
 
@@ -267,10 +235,11 @@ Built last in the core log, once every kind of data it covers exists.
 
 ## 5. Card Images
 
-- 78 images stored under `storage/app/public/cards/` (or `resources/images/cards/` for bundling into the mobile app) and named by slug, e.g. `the-aeon.webp`.
+- Each member has their own scans: up to 78 images in their own folder on the private `scans` disk (`storage/app/private/scans/{member id}/` unless `SCANS_ROOT` points elsewhere), named by slug, e.g. `the-aeon.webp`. The mobile app may bundle images under `resources/images/cards/` instead.
 - Provide thumbnail (about 200px wide) and full (about 800px wide) sizes, in WebP.
-- An artisan command `cards:import-images {dir}` crops and resizes your scans and names them by slug.
-- **Source:** the Thoth deck artwork (Lady Frieda Harris) is under copyright. Use scans of your own physical deck for personal use and do not publish or redistribute the app or its images. A card-back placeholder is used when an image is missing.
+- Scans are served only to their owner, through `/cards/{card}/scan/{full|thumb}`. No URL names a member, so no member can ask for another's. Browsers may keep a scan privately for a year; each new scan gets a new token in its URL, so a replaced scan shows at once.
+- An artisan command `cards:import-images {dir} --member={email}` crops and resizes a folder of scans for one member (the administrator when no member is named) and names them by slug. A member can also replace one card's scan from its card page.
+- **Source:** the Thoth deck artwork (Lady Frieda Harris) is under copyright. Each member uses scans of their own physical deck for personal use; scans are never shown to another member, and the app and its images are not published or redistributed. A card-back placeholder is used when the member has no scan of a card.
 
 ---
 
@@ -309,7 +278,7 @@ Astronomical seasons open on the local date of each equinox and solstice, found 
 
 **Attributions** (rely on the full astrological and Tree data): 9. **Astrology**: counts by planet, by zodiac sign and by decan, combining Majors, pips and courts according to their attributions. 10. **Tree of Life distribution**: a heat map of how often each sephira and path was lit, plus breakdowns by pillar (Mercy: Chokmah, Chesed, Netzach; Severity: Binah, Geburah, Hod; Middle: Kether, Tiphareth, Yesod, Malkuth) and by triad (Supernal, Ethical, Astral, Malkuth). 11. **Birth cards**: how often each of your birth cards was drawn in the period, grouped by role (birth Atu, decan card, Sun-sign Atu, court card), against the expected rate for that many cards.
 
-**Your own notes** (depend on evening entries, which the imported history doesn't have, so these become useful as new days build up): 12. **Theme analysis**: top themes per week, month, season and year, with a theme-by-period heat map. Theme rename and merge tools are built just before this, so drifting tags ("change", "transition") can be tidied first. 13. **Resonance**: share of days marked "resonated", overall and broken down by suit, element, planet and Tree position. 14. **Event correlation view**: for a chosen card, suit, planet or theme, the event notes and outcomes from the days it appeared.
+**Your own notes** (depend on evening entries, which the early history doesn't have, so these become useful as new days build up): 12. **Theme analysis**: top themes per week, month, season and year, with a theme-by-period heat map. Theme rename and merge tools are built just before this, so drifting tags ("change", "transition") can be tidied first. 13. **Resonance**: share of days marked "resonated", overall and broken down by suit, element, planet and Tree position. 14. **Event correlation view**: for a chosen card, suit, planet or theme, the event notes and outcomes from the days it appeared.
 
 **Separate:** 15. **Jumpers**: how often cards jump, which cards jump most, their suits and elements, and how often a jumper shares a suit, element or Tree position with that day's main card. Kept separate from all other analyses.
 
@@ -334,19 +303,18 @@ Every analysis can show the selected period beside the previous one (this month 
 
 ## 7. Routes and Pages (Inertia)
 
-| Route                      | Page                                                                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                        | Today                                                                                                                               |
-| `/days/{date}`             | Day page (reading, jumpers, clarifiers, notes, evening section)                                                                     |
-| `/days/{date}/edit`        | Edit a day (until locked)                                                                                                           |
-| `/calendar/{year}/{month}` | Calendar (grid or list)                                                                                                             |
-| `/cards`                   | Card index (78 cards)                                                                                                               |
-| `/cards/{card:slug}`       | Card page with appearance history                                                                                                   |
-| `/stats`                   | Statistics dashboard                                                                                                                |
-| `/notes`                   | Event notes list                                                                                                                    |
-| `/themes`                  | Manage themes (rename, merge)                                                                                                       |
-| `/import`                  | Paste-in importer and review screen                                                                                                 |
-| `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), Emperor/Star placement, excerpt toggle, export/import |
+| Route                      | Page                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                        | Today                                                                                                                                |
+| `/days/{date}`             | Day page (reading, jumpers, clarifiers, notes, evening section)                                                                      |
+| `/days/{date}/edit`        | Edit a day (until locked)                                                                                                            |
+| `/calendar/{year}/{month}` | Calendar (grid or list)                                                                                                              |
+| `/cards`                   | Card index (78 cards)                                                                                                                |
+| `/cards/{card:slug}`       | Card page with appearance history                                                                                                    |
+| `/stats`                   | Statistics dashboard                                                                                                                 |
+| `/notes`                   | Event notes list                                                                                                                     |
+| `/themes`                  | Manage themes (rename, merge)                                                                                                        |
+| `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), Emperor/Star placement, excerpt toggle, export/restore |
 
 ---
 
@@ -372,7 +340,7 @@ Every analysis can show the selected period beside the previous one (this month 
 - **The web app holds the master copy.** The phone keeps a full local copy so it works offline, and syncs with the web app whenever it is online.
 - **Sync:** an authenticated API (Sanctum token entered once in settings). The phone pushes days and card notes changed since its last sync, then pulls everything changed on the web. Records use ULIDs and soft deletes so either side can create and delete safely. If both sides changed the same day, the web version wins and the phone's version is kept in a conflict log you can review.
 - **Locking and sync:** the 7-day morning lock is enforced on the web, so an offline edit to a day that has since locked is rejected at sync and listed in the conflict log.
-- JSON export/import (4.11) remains for backups.
+- JSON export and restore (4.10) remain for backups.
 - **Native features to use** (confirm availability in the current NativePHP release):
     - Local morning reminder ("Draw your card") and evening reminder ("How did it play out?")
     - Opening 750words and thothreadings links in the system browser
@@ -384,10 +352,11 @@ Every analysis can show the selected period beside the previous one (this month 
 
 ## 10. Non-Functional Requirements
 
-- Single user. Registration is disabled once the account exists.
+- Each member's days, readings, jumpers, clarifiers, themes, card notes, preferences and scans belong to them alone, and no page, count, export or restore uses another member's. Every query on personal data is limited to the signed-in member, and fails rather than returning everyone's records when no member is selected; code that spans members opts out explicitly. Sign-up is not open yet: the seeded owner is the administrator.
 - Data is private. No analytics or third-party trackers.
 - HTTPS for the web deployment.
-- Nightly database backup for the web deployment, plus on-demand export. `backup:nightly` runs at 02:00 and writes the same JSON backup the settings page downloads to `storage/app/private/backups/`, keeping the last 14. The server must run Laravel's scheduler (`php artisan schedule:run` every minute).
+- On-demand export and restore from the settings page. There is no nightly backup: backing up the server is left to the host.
+- Free text is encrypted at rest with the app key: event notes, outcomes, questions, interpretation notes, card notes, theme names and the date of birth. Card choices, dates and resonance stay unencrypted, so statistics still run in the database. Calendar search and the theme filter work over the decrypted text, and theme names are found by a keyed hash. Losing the app key makes the encrypted text unreadable, so it is kept apart from any copy of the database.
 - Accessibility: card images have alt text with the card name, charts have a table alternative, text meets contrast requirements in all three themes, and touch targets are at least 44px.
 
 ---
@@ -408,9 +377,8 @@ Each phase follows the build order above.
 8. Today screen with card picker, jumpers and clarifiers (4.6)
 9. Evening section and Notes page (4.7)
 10. Editing and the 7-day lock (4.8)
-11. Importer with review screen, bringing in the 2026 history (4.9)
-12. Calendar grid and list (4.10)
-13. Export and restore (4.11)
+11. Calendar grid and list (4.9)
+12. Export and restore (4.10)
 
 **Phase 2: Statistics**
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToMember;
 use Database\Factories\SettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ * @property int $user_id The member this record belongs to
  * @property string $key
  * @property string|null $value
  */
@@ -16,7 +18,19 @@ use Illuminate\Database\Eloquent\Model;
 class Setting extends Model
 {
     /** @use HasFactory<SettingFactory> */
-    use HasFactory;
+    use BelongsToMember, HasFactory;
+
+    /**
+     * Free text is encrypted at rest with the app key (see the member-privacy spec).
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'value' => 'encrypted',
+        ];
+    }
 
     /**
      * The stored value for a key, or the default when the key has never been set.

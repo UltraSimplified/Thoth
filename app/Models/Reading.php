@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToMember;
 use App\ReadingCardKind;
 use Database\Factories\ReadingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 
 /**
  * @property int $id
+ * @property int $user_id The member this record belongs to
  * @property int $day_id
  * @property int $card_id
  * @property string|null $question
@@ -22,7 +24,20 @@ use Illuminate\Support\Str;
 class Reading extends Model
 {
     /** @use HasFactory<ReadingFactory> */
-    use HasFactory;
+    use BelongsToMember, HasFactory;
+
+    /**
+     * Free text is encrypted at rest with the app key (see the member-privacy spec).
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'question' => 'encrypted',
+            'interpretation_notes' => 'encrypted',
+        ];
+    }
 
     /**
      * The longest stretch of interpretation notes sent to a hover popover. The day page shows the whole text.

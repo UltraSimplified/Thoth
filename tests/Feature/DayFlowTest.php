@@ -16,6 +16,7 @@ beforeEach(function () {
     $this->seed(DeckSeeder::class);
     Carbon::setTestNow(CarbonImmutable::parse('2026-10-12 09:00', 'Europe/London'));
     $this->user = User::factory()->create();
+    $this->actingAs($this->user);
 });
 
 afterEach(fn () => Carbon::setTestNow());

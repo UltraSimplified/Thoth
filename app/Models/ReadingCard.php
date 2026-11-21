@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToMember;
 use App\ReadingCardKind;
 use Database\Factories\ReadingCardFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
+ * @property int $user_id The member this record belongs to
  * @property int $reading_id
  * @property int $card_id
  * @property ReadingCardKind $kind
@@ -20,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ReadingCard extends Model
 {
     /** @use HasFactory<ReadingCardFactory> */
-    use HasFactory;
+    use BelongsToMember, HasFactory;
 
     /**
      * Get the attributes that should be cast.

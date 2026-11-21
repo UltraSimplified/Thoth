@@ -8,13 +8,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Restores a backup made by BackupExporter. Days in the backup replace the same dates here; days not in the
- * backup are left alone. Every card slug is checked before anything is written.
+ * Restores a backup made by BackupExporter into the signed-in member's data, whoever exported it. Days in the
+ * backup replace the member's days with the same dates; their other days are left alone. Every card slug is
+ * checked before anything is written.
  */
 final class BackupRestorer
 {
     public function __construct(
         private readonly DayWriter $writer,
+        private readonly MemberDeck $deck,
     ) {}
 
     /**
@@ -23,10 +25,11 @@ final class BackupRestorer
      */
     public function restore(array $backup): array
     {
-        $cardIds = Card::query()->pluck('id', 'slug')->all();
+        $cards = Card::query()->get()->keyBy('slug');
+        $cardIds = $cards->map(fn (Card $card): int => $card->id)->all();
         $this->ensureEveryCardExists($backup, $cardIds);
 
-        return DB::transaction(function () use ($backup, $cardIds): array {
+        return DB::transaction(function () use ($backup, $cards, $cardIds): array {
             $days = 0;
 
             foreach ($backup['days'] as $entry) {
@@ -35,9 +38,7 @@ final class BackupRestorer
             }
 
             foreach ($backup['card_notes'] as $entry) {
-                Card::query()
-                    ->whereKey($cardIds[$entry['card']])
-                    ->update(['personal_note' => $entry['note']]);
+                $this->deck->saveNote($cards[$entry['card']], $entry['note']);
             }
 
             return ['days' => $days, 'card_notes' => count($backup['card_notes'])];

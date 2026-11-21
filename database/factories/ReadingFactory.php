@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Card;
 use App\Models\Day;
 use App\Models\Reading;
+use App\Models\Scopes\MemberScope;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,6 +22,9 @@ class ReadingFactory extends Factory
     {
         return [
             'day_id' => Day::factory(),
+            'user_id' => fn (array $attributes): int => (int) Day::withoutGlobalScope(MemberScope::class)
+                ->whereKey($attributes['day_id'])
+                ->value('user_id'),
             'card_id' => Card::factory(),
             'question' => null,
             'interpretation_notes' => null,

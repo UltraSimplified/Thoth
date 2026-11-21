@@ -24,7 +24,7 @@ It is a single-user web app built with Laravel and Vue through Inertia. An Andro
 - **Calendar.** A month grid with a small card on every day, and a list of days you can filter by date, suit, element, planet, sign, theme and resonance, or search. Hover a card to read the start of that day's interpretation notes.
 - **The sky today.** A card on Today shows the Moon's phase and its meaning, the Sun's and Moon's signs, the next full and new moons, and the Thoth cards the Sun's place calls up.
 - **Statistics.** Analyse any week, month, season, year, custom range or all time, with an option to include clarifiers and to compare against the period before. Each analysis sets your counts against what a random draw from the deck would give and says, in plain English, whether the difference is beyond chance. The first analysis, suits and the Major Arcana month by month, is in place.
-- **Import, export and backup.** Paste in an existing reading list and review every parsed day before saving. Export days and card notes as CSV, take a full JSON backup and restore from it. A nightly backup keeps the last 14.
+- **Export and restore.** Export days and card notes as CSV, take a full JSON backup and restore from it.
 - **Themes.** Light, Dark and Goblin, or follow the system.
 
 ## Stack
@@ -56,11 +56,10 @@ Before seeding, set the owner's name and email in `database/seeders/DatabaseSeed
 SEED_OWNER_PASSWORD=choose-a-strong-password
 ```
 
-Then seed the deck and the owner's account, and link the public storage folder for card images:
+Then seed the deck and the owner's account:
 
 ```bash
 php artisan db:seed
-php artisan storage:link
 ```
 
 Start the development processes, including the server and Vite, with:
@@ -71,31 +70,33 @@ composer run dev
 
 With Laravel Herd the app is served at `https://thoth.test`, so you only need `npm run dev` for Vite.
 
-Registration is closed: the seeded owner is the only account. All dates follow `APP_TIMEZONE`, which defaults to `Europe/London`, and a day ends at local midnight.
+Registration is closed for now: the seeded owner is the administrator and the only member. All dates follow `APP_TIMEZONE`, which defaults to `Europe/London`, and a day ends at local midnight.
 
 ## Card images
 
-The repository has no card images. Scan your own deck and import the scans:
+The repository has no card images. Each member scans their own deck, and their scans are private to them: they live in that member's own folder in `storage/app/private/scans` (or wherever `SCANS_ROOT` points), which git ignores, and only that member is ever shown them. To load a folder of scans for a member:
 
 ```bash
-php artisan cards:import-images /path/to/scans
+php artisan cards:import-images /path/to/scans --member=you@example.com
 ```
 
-Name each scan by its card, for example `The Aeon.jpg` or `seven-of-disks.png`. The command crops each scan to the card's shape, makes an 800px image and a 200px thumbnail in WebP, and stores them in `storage/app/public/cards`, which git ignores. You can also replace a single card's image by clicking it on its card page. Until a card has a scan, it shows the card back.
+Without `--member`, the scans go to the administrator. Name each scan by its card, for example `The Aeon.jpg` or `seven-of-disks.png`. The command crops each scan to the card's shape and makes an 800px image and a 200px thumbnail in WebP. A member can also replace a single card's image by clicking it on its card page. Until a member has a scan of a card, it shows the card back.
 
 ## Commands
 
-| Command                                 | What it does                                                                                        |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `php artisan cards:import-images {dir}` | Crops, resizes and stores scans of the cards                                                        |
-| `php artisan cards:verify-links`        | Checks that each card's thothreadings.com page still resolves                                       |
-| `php artisan backup:nightly`            | Writes the JSON backup to `storage/app/private/backups` and keeps the last 14 (`--keep` changes it) |
+| Command                                 | What it does                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `php artisan cards:import-images {dir}` | Crops, resizes and stores scans of the cards for one member (`--member=email`, the administrator by default) |
+| `php artisan cards:verify-links`        | Checks that each card's thothreadings.com page still resolves                                                |
 
-The nightly backup is scheduled for 02:00. For it to run, the server needs Laravel's scheduler running every minute:
+## The app key and backups
 
-```cron
-* * * * * cd /path/to/thoth && php artisan schedule:run >> /dev/null 2>&1
-```
+Event notes, outcomes, questions, interpretation notes, card notes, theme names and dates of birth are encrypted in the database with the app key, `APP_KEY` in `.env`. Someone with the database file but not the key cannot read them, and if the key is lost, nobody can. So:
+
+- Keep a copy of `APP_KEY` apart from any copy of the database, for example in a password manager.
+- If the key ever has to change, put the old one in `APP_PREVIOUS_KEYS`, so existing notes still decrypt.
+
+Thoth does not back itself up. Each member can download their own JSON backup from Settings and restore it there. A backup of the whole site is the server's job, and needs two things: the database file and the scans folder (`storage/app/private/scans`, or wherever `SCANS_ROOT` points). If deploys go into release folders, as with Forge, Ploi or Envoyer, keep the database file in shared storage by pointing `DB_DATABASE` at it, or each deploy starts with an empty database.
 
 ## Checks
 
@@ -110,7 +111,7 @@ GitHub Actions runs `composer ci:check` on every push to `main` and on every pul
 
 ## Where things live
 
-- `app/Services`: the domain, including the card catalogue, Tree of Life placement, birth cards, the zodiac and sky calculations, day saving, the importer and backups.
+- `app/Services`: the domain, including the card catalogue, Tree of Life placement, birth cards, the zodiac and sky calculations, day saving, and export and restore.
 - `app/Stats`: periods and seasons, draw loading, the expected-versus-observed test and the chi-square tail, and one class per analysis.
 - `resources/js/pages` and `resources/js/components`: the Inertia pages and the Vue components they use.
 - `resources/js/lib`: shared helpers, and the text for the Tree of Life and the sky card.
