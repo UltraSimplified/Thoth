@@ -5,13 +5,21 @@ namespace App\Services;
 use App\BirthCardRole;
 use App\Http\Resources\CardResource;
 use App\Models\Card;
+use App\Models\Reading;
+use App\Models\ReadingCard;
 use Illuminate\Support\Collection;
 
 /**
- * The cards as the pages receive them: the resource shape, with the owner's birth-card roles attached.
+ * The cards as the pages receive them: the resource shape, with the owner's birth-card roles and how often
+ * the owner has drawn the card in each role attached.
  */
 final class CardCatalog
 {
+    /**
+     * @var array<int, array{main: int, jumper: int, clarifier: int}>|null
+     */
+    private ?array $drawCounts = null;
+
     public function __construct(
         private readonly AppSettings $settings,
         private readonly BirthCards $birthCards,
@@ -45,7 +53,54 @@ final class CardCatalog
     {
         return (new CardResource($card))->resolve() + [
             'birthRoles' => ($birthRoles ?? $this->birthRoles())[$card->id] ?? [],
+            'draws' => $this->drawsFor($card->id),
         ];
+    }
+
+    /**
+     * How often one card has been drawn, all time, as the main card, as a jumper and as a clarifier.
+     *
+     * @return array{main: int, jumper: int, clarifier: int}
+     */
+    public function drawsFor(int $cardId): array
+    {
+        return $this->drawCounts()[$cardId] ?? ['main' => 0, 'jumper' => 0, 'clarifier' => 0];
+    }
+
+    /**
+     * The all-time draw count of every card that has been drawn, by role and keyed by card id. Two grouped
+     * queries, run once per request.
+     *
+     * @return array<int, array{main: int, jumper: int, clarifier: int}>
+     */
+    private function drawCounts(): array
+    {
+        if ($this->drawCounts !== null) {
+            return $this->drawCounts;
+        }
+
+        $counts = [];
+
+        $mainCards = Reading::query()
+            ->groupBy('card_id')
+            ->selectRaw('card_id, count(*) as total')
+            ->pluck('total', 'card_id');
+
+        foreach ($mainCards as $cardId => $total) {
+            $counts[(int) $cardId] = ['main' => (int) $total, 'jumper' => 0, 'clarifier' => 0];
+        }
+
+        $otherCards = ReadingCard::query()
+            ->groupBy('card_id', 'kind')
+            ->selectRaw('card_id, kind, count(*) as total')
+            ->get();
+
+        foreach ($otherCards as $entry) {
+            $counts[$entry->card_id] ??= ['main' => 0, 'jumper' => 0, 'clarifier' => 0];
+            $counts[$entry->card_id][$entry->kind->value] = (int) $entry->getAttribute('total');
+        }
+
+        return $this->drawCounts = $counts;
     }
 
     /**

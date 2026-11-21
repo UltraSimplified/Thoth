@@ -30,6 +30,14 @@ class Day extends Model
     public const MORNING_EDIT_DAYS = 7;
 
     /**
+     * The 750words stats page for a date (spec 4.5), built from the local date.
+     */
+    public static function journalUrlFor(CarbonInterface $date): string
+    {
+        return 'https://750words.com/account/stats/'.$date->toDateString();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

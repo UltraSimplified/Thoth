@@ -180,6 +180,10 @@ function submitRestore(): void {
                         </option>
                     </select>
                 </label>
+                <p class="text-sm text-muted">
+                    Sets where each season starts and ends when the Stats page
+                    shows a season.
+                </p>
             </section>
 
             <section

@@ -81,6 +81,7 @@ Built first because every later screen uses its colour tokens and layout.
 Built straight after the shell because it needs only the seeded deck, and it proves the attribution data is correct before anything depends on it.
 
 - A card index of all 78 cards, grouped by suit.
+- **Draw counts:** wherever a card is shown (the card index, card page, picker, Today screen, day pages, calendar, Notes and the import review), a small disc counts how often it has been drawn, all time, in the role it is shown in. A main card shows its main-card draws, a jumper its jumper draws and a clarifier its clarifier draws. The card index shows the total across all roles, hover or the card page spells out the split, and the picker shows the count for the role being picked.
 - Each card has a detail page with its image, title, attributions and a link to its reading on thothreadings.com.
 - **My notes:** your own summary of what the card means to you. There is one note per card, attached to the card itself rather than to any day.
     - It appears as a textarea about three lines deep, directly above the thothreadings link, **wherever the card is shown**: the card page, the Today screen and every day page where it is the main card.
@@ -88,7 +89,7 @@ Built straight after the shell because it needs only the seeded deck, and it pro
     - Jumpers and clarifiers show their card's note too, collapsed to one line until tapped.
     - It saves automatically as you type and can be edited at any time; the day lock in 4.8 doesn't apply to it.
     - Notes are included in search, export and sync.
-- Once readings exist, the page also lists every date the card appeared (as main card, jumper or clarifier) with that day's question, event note and journal link.
+- Once readings exist, the page also lists every date the card appeared (as main card, jumper or clarifier) with that day's question, event note and journal link. For a main-card appearance whose reading has interpretation notes, hovering the date shows the start of them.
 - Card images as described in section 5.
 - v1 links out to thothreadings.com only. Excerpts are an optional later feature behind a setting, off by default (see section 8).
 
@@ -170,7 +171,7 @@ Set once in settings, each with its role. For a birth date of 28 October 1970:
 
 A small helper, built before the Today screen that first uses it.
 
-- Every day (Today, day pages, calendar and lists) shows a 750words link built from the date: `https://750words.com/account/stats/YYYY-MM-DD`.
+- Every day (Today, day pages, the calendar list, the Notes page and the card page's appearances) shows a 750words link built from the date: `https://750words.com/account/stats/YYYY-MM-DD`. A calendar grid tile is itself a link to the day page, which carries the 750words link.
 - First-run setup reminds you to confirm your 750words account timezone is set to London, so 750words' days line up with the app's.
 
 ### 4.6 Today screen: logging a reading
@@ -190,6 +191,8 @@ The core daily flow, built on the card picker, the tree and the journal link.
 **After saving:** the card image, name, title, suit and element, the Tree of Life with the card's position lit, jumpers above the main card and clarifiers beneath it as thumbnails, each of which opens its card full screen when tapped so the detail can be read (on phones the main card fills most of the width), your notes on the card (4.2), the thothreadings button and the 750words button, the question and the event note.
 
 **No draw today:** the event note and journal link can be filled in without a card.
+
+**The sky today:** a small card at the top of Today shows the Moon's phase, drawn from the Moon's angle to the Sun, with how much of it is lit and what the phase is said to mean. It also gives the signs the Sun and the Moon are in, with a line on each, when the Sun moves into its next sign, and the dates of the next full and new moons. It links the Thoth cards the Sun's place calls up: its Sun-sign Atu, decan card and court card, by the birth-card rules in 4.4. Positions come from low-precision formulae (the Moon to about 0.3°), which is plenty for a phase and a sign.
 
 Each day also has its own page (`/days/{date}`) showing the same content, used by the calendar and lists later.
 
@@ -249,6 +252,7 @@ Each flagged line can be corrected or confirmed. Imported days arrive already lo
 Built after the import so it can be designed and tested against seven months of real days.
 
 - **Month grid:** each day shows a small card thumbnail (on phones as well as wider screens) with a top border tinted by suit, dots for jumpers and clarifiers, and a marker for note-only days. Empty future days show a faded card-back. Tapping a day opens it, or opens the reading form with that date filled in if the day is empty.
+- **Hover:** a day whose reading has interpretation notes is marked, and hovering its card (on the grid, the list and the Notes page) shows the start of the notes in a popover. It also opens on keyboard focus, and on a tap where there is no hover, except on a grid tile, where a tap opens the day.
 - **List:** reverse-chronological days with card, question and event note, with filters for date range, suit, arcana, element, planet, sign, theme and resonance, and free-text search across questions, notes and interpretations.
 - A switch at the top toggles between grid and list, and the app remembers the last one used.
 
@@ -289,6 +293,8 @@ The framework is built first: periods (6.1), comparison with the previous period
 
 Period bucketing is done in PHP with Carbon, so results are identical on web and device.
 
+Astronomical seasons open on the local date of each equinox and solstice, found from the Sun's longitude reaching 0°, 90°, 180° and 270°. The Season period always follows the definition chosen in settings.
+
 ### 6.2 Required analyses
 
 **Deck structure** (the simplest, and the ones that prove the expected-count weighting works):
@@ -320,6 +326,9 @@ Every analysis can show the selected period beside the previous one (this month 
 
 - Each analysis is its own class in `app/Stats/`, taking a period and returning a DTO for the Vue chart components.
 - At this data size (one day per row, a few thousand rows over many years) the analyses load the data once and aggregate in PHP, which keeps every query portable between web and device.
+- `app/Stats/` holds `Periods` and `SeasonCalendar` (6.1), `DrawLoader`, `ExpectedObserved` and `ChiSquare` (6.4), and one class per analysis, starting with `SuitCounts` (item 1). The chi-square tail is computed in PHP, so no statistics package is needed.
+- Charts use ECharts with its SVG renderer. They read the theme tokens when they draw and repaint when the theme changes, and each chart has a table beneath it as its text alternative.
+- Suits are stacked and listed in a fixed order, Wands, Major Arcana, Swords, Cups, Disks, chosen so neighbouring colours stay distinguishable in all three themes, including for colour-blind readers. Light mode uses the suit colours as they are. The dark themes use `--chart-*` fills, which keep each suit's hue with its lightness lowered for a dark surface.
 
 ---
 
@@ -378,7 +387,7 @@ Every analysis can show the selected period beside the previous one (this month 
 - Single user. Registration is disabled once the account exists.
 - Data is private. No analytics or third-party trackers.
 - HTTPS for the web deployment.
-- Nightly database backup for the web deployment, plus on-demand export.
+- Nightly database backup for the web deployment, plus on-demand export. `backup:nightly` runs at 02:00 and writes the same JSON backup the settings page downloads to `storage/app/private/backups/`, keeping the last 14. The server must run Laravel's scheduler (`php artisan schedule:run` every minute).
 - Accessibility: card images have alt text with the card name, charts have a table alternative, text meets contrast requirements in all three themes, and touch targets are at least 44px.
 
 ---

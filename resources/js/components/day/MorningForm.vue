@@ -2,6 +2,7 @@
 import { update as saveDay } from '@/actions/App/Http/Controllers/DayController';
 import CardImage from '@/components/cards/CardImage.vue';
 import CardPicker from '@/components/cards/CardPicker.vue';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
 import type { CardData, DayData } from '@/types/deck';
 import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -125,8 +126,14 @@ function submit(): void {
                 </h2>
 
                 <div v-if="mainCard" class="flex items-center gap-4">
-                    <div class="w-20 shrink-0">
+                    <div class="relative w-20 shrink-0">
                         <CardImage :card="mainCard" size="thumbnail" />
+                        <DrawBadge
+                            :draws="mainCard.draws"
+                            :suit="mainCard.suit"
+                            role="main"
+                            class="absolute -top-1.5 -right-1.5"
+                        />
                     </div>
                     <div class="min-w-0 space-y-2">
                         <p class="truncate font-heading text-lg text-ink">
@@ -183,7 +190,15 @@ function submit(): void {
                 </h2>
                 <ul v-if="jumperCards.length" class="flex flex-wrap gap-3">
                     <li v-for="card in jumperCards" :key="card.id" class="w-20">
-                        <CardImage :card="card" size="thumbnail" />
+                        <span class="relative block">
+                            <CardImage :card="card" size="thumbnail" />
+                            <DrawBadge
+                                :draws="card.draws"
+                                :suit="card.suit"
+                                role="jumper"
+                                class="absolute -top-1.5 -right-1.5"
+                            />
+                        </span>
                         <p class="mt-1 truncate text-xs text-muted">
                             {{ card.name }}
                         </p>
@@ -222,7 +237,15 @@ function submit(): void {
                         :key="card.id"
                         class="w-20"
                     >
-                        <CardImage :card="card" size="thumbnail" />
+                        <span class="relative block">
+                            <CardImage :card="card" size="thumbnail" />
+                            <DrawBadge
+                                :draws="card.draws"
+                                :suit="card.suit"
+                                role="clarifier"
+                                class="absolute -top-1.5 -right-1.5"
+                            />
+                        </span>
                         <p class="mt-1 truncate text-xs text-muted">
                             {{ card.name }}
                         </p>
@@ -265,6 +288,7 @@ function submit(): void {
                 <CardPicker
                     :cards="cards"
                     :unavailable-ids="usedIds"
+                    :role="pickingFor"
                     @pick="pick"
                 />
             </section>

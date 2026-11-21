@@ -5,11 +5,13 @@ import MorningForm from '@/components/day/MorningForm.vue';
 import ReadingSummary from '@/components/day/ReadingSummary.vue';
 import JournalReminder from '@/components/JournalReminder.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import SkyCard from '@/components/sky/SkyCard.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { DayPageProps } from '@/types/deck';
+import type { SkyData } from '@/types/sky';
 import { Head, Link } from '@inertiajs/vue3';
 
-const props = defineProps<DayPageProps>();
+const props = defineProps<DayPageProps & { sky: SkyData }>();
 </script>
 
 <template>
@@ -21,6 +23,8 @@ const props = defineProps<DayPageProps>();
         <JournalReminder v-if="props.showJournalReminder" />
 
         <div class="space-y-10">
+            <SkyCard :sky="props.sky" />
+
             <section
                 v-if="props.day?.reading"
                 class="space-y-6"

@@ -32,6 +32,14 @@
     --swords: #8c7a12;
     --disks: #3e7d3b;
     --majors: #7a55b8;
+    /* Chart fills: the suit colours as they are, validated against the white card surface. */
+    --chart-wands: #c2571e;
+    --chart-majors: #7a55b8;
+    --chart-swords: #8c7a12;
+    --chart-cups: #2f6fae;
+    --chart-disks: #3e7d3b;
+    --moon-lit: #f2ead0;
+    --moon-shadow: #34304a;
 }
 
 :root[data-theme='dark'] {
@@ -50,6 +58,14 @@
     --swords: #d9cb6a;
     --disks: #74b072;
     --majors: #b08fe0;
+    /* Chart fills: the suit colours with their lightness lowered into the dark-mode band, same hue and chroma. */
+    --chart-wands: #d8723b;
+    --chart-majors: #a07fcf;
+    --chart-swords: #a2942f;
+    --chart-cups: #5797d4;
+    --chart-disks: #68a366;
+    --moon-lit: #efe7c8;
+    --moon-shadow: #2b2740;
 }
 
 :root[data-theme='goblin'] {
@@ -68,6 +84,13 @@
     --swords: #d9cb6a;
     --disks: #74b072;
     --majors: #b08fe0;
+    --chart-wands: #d8723b;
+    --chart-majors: #a07fcf;
+    --chart-swords: #a2942f;
+    --chart-cups: #5797d4;
+    --chart-disks: #68a366;
+    --moon-lit: #e8efd0;
+    --moon-shadow: #1f3a2b;
 }
 
 @theme inline {

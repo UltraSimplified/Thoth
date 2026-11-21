@@ -25,10 +25,12 @@ class NoteController extends Controller
                 'date' => $day->date->toDateString(),
                 'dateLabel' => $day->date->translatedFormat('j M Y'),
                 'url' => route('days.show', $day->date->toDateString()),
+                'journalUrl' => Day::journalUrlFor($day->date),
                 'eventNote' => $day->event_note,
                 'outcomeNote' => $day->outcome_note,
                 'resonated' => $day->resonated,
                 'themes' => $day->themes->pluck('name')->sort()->values(),
+                'interpretation' => $day->reading?->interpretationPreview(),
                 'card' => $day->reading === null ? null : $catalog->present($day->reading->card, $birthRoles),
             ])
             ->values();

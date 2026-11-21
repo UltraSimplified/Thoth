@@ -10,7 +10,6 @@ use App\Services\AppSettings;
 use App\Services\CardCatalog;
 use App\Services\CardImageStore;
 use App\Services\TreePlacement;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -22,42 +21,13 @@ use Inertia\Response;
 class CardController extends Controller
 {
     /**
-     * The date from which the index counts how often each card has been drawn.
-     */
-    private const DRAWS_COUNTED_FROM = '2026-01-01';
-
-    /**
-     * The card index, grouped by suit on the page. Each card carries how often it was drawn as the main card since the cut-off.
+     * The card index, grouped by suit on the page. Each card carries how often it has been drawn, all time and by role.
      */
     public function index(CardCatalog $catalog): Response
     {
-        $draws = $this->mainCardDrawsFrom(self::DRAWS_COUNTED_FROM);
-
         return Inertia::render('Cards', [
-            'cards' => collect($catalog->all())
-                ->map(fn (array $card): array => $card + ['drawsSince' => $draws[$card['id']] ?? 0])
-                ->values()
-                ->all(),
-            'drawsFrom' => CarbonImmutable::parse(self::DRAWS_COUNTED_FROM)->translatedFormat('j F Y'),
+            'cards' => $catalog->all(),
         ]);
-    }
-
-    /**
-     * How many days each card was drawn as the main card on or after the given date, keyed by card id.
-     * Clarifiers and jumpers are not counted.
-     *
-     * @return array<int, int>
-     */
-    private function mainCardDrawsFrom(string $date): array
-    {
-        return Reading::query()
-            ->join('days', 'days.id', '=', 'readings.day_id')
-            ->where('days.date', '>=', $date)
-            ->groupBy('readings.card_id')
-            ->selectRaw('readings.card_id, count(*) as draws')
-            ->pluck('draws', 'card_id')
-            ->map(fn (mixed $draws): int => (int) $draws)
-            ->all();
     }
 
     /**
@@ -161,7 +131,7 @@ class CardController extends Controller
             ->where('card_id', $card->id)
             ->with('day')
             ->get()
-            ->map(fn (Reading $reading): array => $this->appearance($reading->day, 'main', $reading->question));
+            ->map(fn (Reading $reading): array => $this->appearance($reading->day, 'main', $reading->question, $reading->interpretationPreview()));
 
         $asOtherCards = ReadingCard::query()
             ->where('card_id', $card->id)
@@ -178,7 +148,7 @@ class CardController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function appearance(Day $day, string $role, ?string $question): array
+    private function appearance(Day $day, string $role, ?string $question, ?string $interpretation = null): array
     {
         return [
             'date' => $day->date->toDateString(),
@@ -186,7 +156,9 @@ class CardController extends Controller
             'role' => $role,
             'question' => $question,
             'eventNote' => $day->event_note,
+            'interpretation' => $interpretation,
             'url' => route('days.show', $day->date->toDateString()),
+            'journalUrl' => Day::journalUrlFor($day->date),
         ];
     }
 }

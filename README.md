@@ -1,3 +1,130 @@
 # Thoth
 
-Tarot readings tracker
+[![tests](https://github.com/UltraSimplified/Thoth/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/UltraSimplified/Thoth/actions/workflows/tests.yml)
+[![Licence: MIT](https://img.shields.io/github/license/UltraSimplified/Thoth)](LICENSE)
+[![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
+[![Inertia 3](https://img.shields.io/badge/Inertia-3-9553E9?logo=inertia&logoColor=white)](https://inertiajs.com/)
+[![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Tested with Pest](https://img.shields.io/badge/tested_with-Pest_5-F472B6)](https://pestphp.com/)
+[![PHPStan level 7](https://img.shields.io/badge/PHPStan-level_7-2A5EA7)](https://phpstan.org/)
+
+A personal log for a daily tarot draw from the Crowley Thoth deck. Each day records the card drawn, any jumpers and clarifiers, a question, an event to watch for and how the day played out, with a link to that day's 750words.com journal. Over time it becomes a record to analyse: suits, elements and astrology, how often each card comes up, where the draws fall on the Tree of Life, and the themes that recur across weeks, months, seasons and years.
+
+It is a single-user web app built with Laravel and Vue through Inertia. An Android build through NativePHP is planned. The full specification is in [spec.md](spec.md).
+
+## Features
+
+- **The daily log.** Log the main card with its jumpers and clarifiers, the question, an event to observe and interpretation notes. In the evening, add the outcome, whether it resonated and theme tags. The morning fields lock seven days after the date; the evening fields stay open.
+- **Cards.** All 78 cards with their Thoth attributions: Hebrew letter, planet, sign and decan, zodiac domain or quadrant, and Qabalistic world. Each card has your own note, a link to its reading on thothreadings.com, and every day it has appeared. A small disc counts how often you have drawn it in the role it is shown in.
+- **Tree of Life.** Every card in its sephira or on its path, with jumpers and clarifiers shown faintly and your birth cards outlined. A text key names each highlighted element with its Hebrew name, and the card page explains each sephira and path. Choose Crowley's or the Golden Dawn's placement of The Emperor and The Star.
+- **Birth cards.** From your date of birth: the birth Atu triad, the decan card, the Sun-sign Atu and the court card, marked wherever they appear.
+- **Calendar.** A month grid with a small card on every day, and a list of days you can filter by date, suit, element, planet, sign, theme and resonance, or search. Hover a card to read the start of that day's interpretation notes.
+- **The sky today.** A card on Today shows the Moon's phase and its meaning, the Sun's and Moon's signs, the next full and new moons, and the Thoth cards the Sun's place calls up.
+- **Statistics.** Analyse any week, month, season, year, custom range or all time, with an option to include clarifiers and to compare against the period before. Each analysis sets your counts against what a random draw from the deck would give and says, in plain English, whether the difference is beyond chance. The first analysis, suits and the Major Arcana month by month, is in place.
+- **Import, export and backup.** Paste in an existing reading list and review every parsed day before saving. Export days and card notes as CSV, take a full JSON backup and restore from it. A nightly backup keeps the last 14.
+- **Themes.** Light, Dark and Goblin, or follow the system.
+
+## Stack
+
+| Concern  | Choice                                                             |
+| -------- | ------------------------------------------------------------------ |
+| Backend  | Laravel 13 on PHP 8.5                                              |
+| Frontend | Vue 3 with TypeScript through Inertia 3, routes typed by Wayfinder |
+| Styling  | Tailwind CSS 4, with every colour a theme token                    |
+| Charts   | ECharts 6 through vue-echarts, drawn as SVG                        |
+| Database | SQLite                                                             |
+| Quality  | Pest 5, Larastan at level 7, Pint, Vite+ for formatting and lint   |
+
+## Getting started
+
+You need PHP 8.5 with the GD extension (with WebP support, for card scans), Composer 2 and Node 22.
+
+```bash
+git clone https://github.com/UltraSimplified/Thoth.git thoth
+cd thoth
+composer setup
+```
+
+`composer setup` installs the dependencies, creates `.env`, generates the app key, runs the migrations and builds the frontend.
+
+Before seeding, set the owner's name and email in `database/seeders/DatabaseSeeder.php`, and a password in `.env`:
+
+```dotenv
+SEED_OWNER_PASSWORD=choose-a-strong-password
+```
+
+Then seed the deck and the owner's account, and link the public storage folder for card images:
+
+```bash
+php artisan db:seed
+php artisan storage:link
+```
+
+Start the development processes, including the server and Vite, with:
+
+```bash
+composer run dev
+```
+
+With Laravel Herd the app is served at `https://thoth.test`, so you only need `npm run dev` for Vite.
+
+Registration is closed: the seeded owner is the only account. All dates follow `APP_TIMEZONE`, which defaults to `Europe/London`, and a day ends at local midnight.
+
+## Card images
+
+The repository has no card images. Scan your own deck and import the scans:
+
+```bash
+php artisan cards:import-images /path/to/scans
+```
+
+Name each scan by its card, for example `The Aeon.jpg` or `seven-of-disks.png`. The command crops each scan to the card's shape, makes an 800px image and a 200px thumbnail in WebP, and stores them in `storage/app/public/cards`, which git ignores. You can also replace a single card's image by clicking it on its card page. Until a card has a scan, it shows the card back.
+
+## Commands
+
+| Command                                 | What it does                                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `php artisan cards:import-images {dir}` | Crops, resizes and stores scans of the cards                                                        |
+| `php artisan cards:verify-links`        | Checks that each card's thothreadings.com page still resolves                                       |
+| `php artisan backup:nightly`            | Writes the JSON backup to `storage/app/private/backups` and keeps the last 14 (`--keep` changes it) |
+
+The nightly backup is scheduled for 02:00. For it to run, the server needs Laravel's scheduler running every minute:
+
+```cron
+* * * * * cd /path/to/thoth && php artisan schedule:run >> /dev/null 2>&1
+```
+
+## Checks
+
+```bash
+composer test         # Pint, PHPStan and the Pest suite
+npm run check         # formatting and lint for the frontend
+npm run types:check   # vue-tsc
+composer ci:check     # everything the CI workflow runs
+```
+
+GitHub Actions runs `composer ci:check` on every push to `main` and on every pull request.
+
+## Where things live
+
+- `app/Services`: the domain, including the card catalogue, Tree of Life placement, birth cards, the zodiac and sky calculations, day saving, the importer and backups.
+- `app/Stats`: periods and seasons, draw loading, the expected-versus-observed test and the chi-square tail, and one class per analysis.
+- `resources/js/pages` and `resources/js/components`: the Inertia pages and the Vue components they use.
+- `resources/js/lib`: shared helpers, and the text for the Tree of Life and the sky card.
+- `database/seeders/data/deck.json`: the 78 cards with their attributions and thothreadings.com links.
+
+## Roadmap
+
+1. **Core log.** Done.
+2. **Statistics.** The period engine, previous-period comparison and the chi-square verdict are done, with the first analysis. Next come the major, minor and court split, elements, ranks and card frequency, then time patterns, astrology, the Tree heat map and birth cards, then theme tools and the analyses that use tags, resonance and event notes, and finally jumpers.
+3. **Mobile.** An Android build through NativePHP, syncing with the web app.
+4. **Refinements.** Optional short excerpts from thothreadings.com.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE).
+
+The Thoth deck artwork, painted by Lady Frieda Harris, is under copyright. No card images are included. Use scans of your own deck for personal use, and do not publish or redistribute them. Readings on thothreadings.com are linked to, never copied.

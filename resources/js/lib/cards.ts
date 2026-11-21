@@ -1,7 +1,49 @@
-import type { CardData } from '@/types/deck';
+import type { CardData, CardDraws } from '@/types/deck';
 
 export function capitalise(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/** The roles a card can be drawn in. */
+export type DrawRole = 'main' | 'jumper' | 'clarifier';
+
+const ROLE_PHRASES: Record<DrawRole, string> = {
+    main: 'the main card',
+    jumper: 'a jumper',
+    clarifier: 'a clarifier',
+};
+
+function times(count: number): string {
+    return `${count} ${count === 1 ? 'time' : 'times'}`;
+}
+
+/** Every draw of the card, whatever its role. */
+export function totalDraws(draws: CardDraws): number {
+    return draws.main + draws.jumper + draws.clarifier;
+}
+
+/**
+ * The draw count in words. For one role: "Drawn 3 times as a jumper". For "all": "Drawn 6 times: 4 as the main
+ * card, 1 as a jumper, 1 as a clarifier", leaving out roles it has never held.
+ */
+export function drawsLabel(draws: CardDraws, role: DrawRole | 'all'): string {
+    if (role !== 'all') {
+        return draws[role] === 0
+            ? `Never drawn as ${ROLE_PHRASES[role]}`
+            : `Drawn ${times(draws[role])} as ${ROLE_PHRASES[role]}`;
+    }
+
+    const total = totalDraws(draws);
+
+    if (total === 0) {
+        return 'Never drawn';
+    }
+
+    const roles = (Object.keys(ROLE_PHRASES) as DrawRole[])
+        .filter((held) => draws[held] > 0)
+        .map((held) => `${draws[held]} as ${ROLE_PHRASES[held]}`);
+
+    return `Drawn ${times(total)}: ${roles.join(', ')}`;
 }
 
 /** Court domains open at 21 degrees of their first sign and close at 20 degrees of the next. */

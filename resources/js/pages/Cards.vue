@@ -2,25 +2,21 @@
 import { show as showCard } from '@/actions/App/Http/Controllers/CardController';
 import BirthBadge from '@/components/cards/BirthBadge.vue';
 import CardImage from '@/components/cards/CardImage.vue';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { drawsLabel } from '@/lib/cards';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { CardData, Suit } from '@/types/deck';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-type CardWithDraws = CardData & { drawsSince: number };
-
-const props = defineProps<{
-    cards: CardWithDraws[];
-    /** The date the counts start from, as written for people, e.g. "1 January 2026". */
-    drawsFrom: string;
-}>();
+const props = defineProps<{ cards: CardData[] }>();
 
 const groups = computed(() => {
     const suitGroups: {
         key: string;
         heading: string;
-        cards: CardWithDraws[];
+        cards: CardData[];
     }[] = [
         {
             key: 'major',
@@ -45,21 +41,8 @@ const groups = computed(() => {
     return suitGroups;
 });
 
-/** The disc takes the card's suit colour, faintly, so the count reads against any theme. Cards never drawn stay plain. */
-function discStyle(card: CardWithDraws): Record<string, string> {
-    if (card.drawsSince === 0) {
-        return {};
-    }
-
-    return {
-        backgroundColor: `color-mix(in srgb, var(--${card.suit ?? 'majors'}) 45%, var(--surface))`,
-    };
-}
-
-function drawnLabel(card: CardWithDraws): string {
-    const times = card.drawsSince === 1 ? 'time' : 'times';
-
-    return `${card.name}, drawn ${card.drawsSince} ${times} since ${props.drawsFrom}`;
+function drawnLabel(card: CardData): string {
+    return `${card.name}. ${drawsLabel(card.draws, 'all')}`;
 }
 </script>
 
@@ -69,7 +52,7 @@ function drawnLabel(card: CardWithDraws): string {
     <AppLayout>
         <PageHeader
             title="Cards"
-            :subtitle="`All 78 cards of the Thoth deck, grouped by suit. The circle on each card counts how many times you have drawn it as the main card since ${drawsFrom}.`"
+            subtitle="All 78 cards of the Thoth deck, grouped by suit. The circle on each card counts every time you have drawn it, as the main card, a jumper or a clarifier. Hover it for the split."
         />
 
         <div class="space-y-10">
@@ -101,18 +84,13 @@ function drawnLabel(card: CardWithDraws): string {
                                     size="thumbnail"
                                     class="transition-transform group-hover:-translate-y-0.5"
                                 />
-                                <span
-                                    class="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full border border-line text-xs font-semibold shadow-sm"
-                                    :class="
-                                        card.drawsSince === 0
-                                            ? 'bg-surface text-muted'
-                                            : 'text-ink'
-                                    "
-                                    :style="discStyle(card)"
-                                    aria-hidden="true"
-                                >
-                                    {{ card.drawsSince }}
-                                </span>
+                                <DrawBadge
+                                    :draws="card.draws"
+                                    :suit="card.suit"
+                                    role="all"
+                                    size="md"
+                                    class="absolute -top-1.5 -right-1.5"
+                                />
                             </span>
                             <span
                                 class="mt-1 block truncate text-xs text-ink"

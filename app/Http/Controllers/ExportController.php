@@ -13,7 +13,7 @@ class ExportController extends Controller
     public function json(BackupExporter $exporter): Response
     {
         return $this->download(
-            json_encode($exporter->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            $exporter->toJson(),
             'application/json',
             'thoth-backup',
             'json',

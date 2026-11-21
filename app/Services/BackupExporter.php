@@ -17,6 +17,14 @@ final class BackupExporter
     public const VERSION = 1;
 
     /**
+     * The backup as JSON text, ready to download or write to disk.
+     */
+    public function toJson(): string
+    {
+        return json_encode($this->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array

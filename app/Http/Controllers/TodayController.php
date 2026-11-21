@@ -3,16 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Services\DayPage;
+use App\Services\SkyToday;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TodayController extends Controller
 {
     /**
-     * The Today screen: the morning form before a card is logged, then the reading and the evening section.
+     * The Today screen: the sky now, the morning form before a card is logged, then the reading and the
+     * evening section.
      */
-    public function show(DayPage $dayPage): Response
+    public function show(DayPage $dayPage, SkyToday $sky): Response
     {
-        return Inertia::render('Today', $dayPage->props(today()));
+        return Inertia::render('Today', $dayPage->props(today()) + [
+            'sky' => $sky->forInstant(now()->toImmutable()),
+        ]);
     }
 }

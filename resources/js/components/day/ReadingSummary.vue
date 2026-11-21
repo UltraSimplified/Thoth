@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BirthBadge from '@/components/cards/BirthBadge.vue';
 import CardImage from '@/components/cards/CardImage.vue';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
 import ReplaceableCardImage from '@/components/cards/ReplaceableCardImage.vue';
 import ZoomableCardImage from '@/components/cards/ZoomableCardImage.vue';
 import CardNote from '@/components/cards/CardNote.vue';
@@ -64,21 +65,42 @@ function attributions(card: CardData): string[] {
                     :key="jumper.id"
                     class="w-24 md:w-14"
                 >
-                    <ZoomableCardImage :card="jumper" size="thumbnail" />
+                    <div class="relative">
+                        <ZoomableCardImage :card="jumper" size="thumbnail" />
+                        <DrawBadge
+                            :draws="jumper.draws"
+                            :suit="jumper.suit"
+                            role="jumper"
+                            class="absolute -top-1.5 -right-1.5"
+                        />
+                    </div>
                     <p
                         class="mt-0.5 text-center text-xs leading-snug text-muted md:truncate md:text-[10px]"
                     >
                         Jumper: {{ jumper.name }}
                     </p>
+                    <div
+                        v-if="jumper.birthRoles.length"
+                        class="mt-1 flex justify-center"
+                    >
+                        <BirthBadge :roles="jumper.birthRoles" compact />
+                    </div>
                 </li>
             </ul>
 
-            <div class="mx-auto w-72 max-w-full md:w-full">
+            <div class="relative mx-auto w-72 max-w-full md:w-full">
                 <ReplaceableCardImage
                     v-if="replaceableImage"
                     :card="reading.card"
                 />
                 <CardImage v-else :card="reading.card" size="full" />
+                <DrawBadge
+                    :draws="reading.card.draws"
+                    :suit="reading.card.suit"
+                    role="main"
+                    size="md"
+                    class="absolute -top-2 -right-2"
+                />
             </div>
 
             <!-- Clarifiers sit beneath the main card, smaller. -->
@@ -92,12 +114,26 @@ function attributions(card: CardData): string[] {
                     :key="clarifier.id"
                     class="w-24 md:w-14"
                 >
-                    <ZoomableCardImage :card="clarifier" size="thumbnail" />
+                    <div class="relative">
+                        <ZoomableCardImage :card="clarifier" size="thumbnail" />
+                        <DrawBadge
+                            :draws="clarifier.draws"
+                            :suit="clarifier.suit"
+                            role="clarifier"
+                            class="absolute -top-1.5 -right-1.5"
+                        />
+                    </div>
                     <p
                         class="mt-0.5 text-center text-xs leading-snug text-muted md:truncate md:text-[10px]"
                     >
                         Clarifier: {{ clarifier.name }}
                     </p>
+                    <div
+                        v-if="clarifier.birthRoles.length"
+                        class="mt-1 flex justify-center"
+                    >
+                        <BirthBadge :roles="clarifier.birthRoles" compact />
+                    </div>
                 </li>
             </ul>
         </div>
@@ -153,6 +189,30 @@ function attributions(card: CardData): string[] {
             </div>
 
             <CardNote :key="reading.card.slug" :card="reading.card" />
+
+            <!-- The jumpers' and clarifiers' notes stay to one line until tapped. -->
+            <ul
+                v-if="reading.jumpers.length || reading.clarifiers.length"
+                class="space-y-2"
+                aria-label="Notes on the jumpers and clarifiers"
+            >
+                <li
+                    v-for="jumper in reading.jumpers"
+                    :key="`jumper-${jumper.id}`"
+                >
+                    <CardNote :card="jumper" caption="Jumper" collapsible />
+                </li>
+                <li
+                    v-for="clarifier in reading.clarifiers"
+                    :key="`clarifier-${clarifier.id}`"
+                >
+                    <CardNote
+                        :card="clarifier"
+                        caption="Clarifier"
+                        collapsible
+                    />
+                </li>
+            </ul>
 
             <section class="space-y-3" aria-labelledby="tree-heading">
                 <h3 id="tree-heading" class="text-sm font-medium text-ink">

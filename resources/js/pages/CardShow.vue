@@ -2,12 +2,13 @@
 import { show as showSettings } from '@/actions/App/Http/Controllers/SettingsController';
 import BirthBadge from '@/components/cards/BirthBadge.vue';
 import CardNote from '@/components/cards/CardNote.vue';
+import InterpretationPopover from '@/components/cards/InterpretationPopover.vue';
 import ReplaceableCardImage from '@/components/cards/ReplaceableCardImage.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import TreeDetail from '@/components/tree/TreeDetail.vue';
 import TreeOfLife from '@/components/tree/TreeOfLife.vue';
 import TreeSummary from '@/components/tree/TreeSummary.vue';
-import { capitalise, zodiacSpanLabel } from '@/lib/cards';
+import { capitalise, drawsLabel, zodiacSpanLabel } from '@/lib/cards';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type {
     Appearance,
@@ -17,6 +18,7 @@ import type {
     TreePosition,
 } from '@/types/deck';
 import { Head, Link } from '@inertiajs/vue3';
+import { NotebookPen } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface CardRef {
@@ -201,6 +203,12 @@ const positionLine = computed(() => {
                             <dt class="text-muted">Tree of Life</dt>
                             <dd class="text-ink">{{ positionLine }}</dd>
                         </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-muted">Drawn</dt>
+                            <dd class="text-ink">
+                                {{ drawsLabel(props.card.draws, 'all') }}
+                            </dd>
+                        </div>
                     </dl>
                 </section>
 
@@ -229,15 +237,38 @@ const positionLine = computed(() => {
                             <div
                                 class="flex flex-wrap items-baseline justify-between gap-2"
                             >
-                                <Link
-                                    :href="appearance.url"
-                                    class="text-sm font-medium text-ink hover:text-accent hover:underline"
-                                >
-                                    {{ appearance.dateLabel }}
-                                </Link>
-                                <span class="text-xs text-muted">{{
-                                    APPEARANCE_ROLE[appearance.role]
-                                }}</span>
+                                <span class="flex items-center gap-2">
+                                    <InterpretationPopover
+                                        :text="appearance.interpretation"
+                                    >
+                                        <Link
+                                            :href="appearance.url"
+                                            class="text-sm font-medium text-ink hover:text-accent hover:underline"
+                                        >
+                                            {{ appearance.dateLabel }}
+                                        </Link>
+                                    </InterpretationPopover>
+                                    <NotebookPen
+                                        v-if="appearance.interpretation"
+                                        :size="12"
+                                        class="text-muted"
+                                        title="Has interpretation notes: hover the date to read them"
+                                        aria-label="Has interpretation notes"
+                                    />
+                                </span>
+                                <span class="flex items-baseline gap-3">
+                                    <span class="text-xs text-muted">{{
+                                        APPEARANCE_ROLE[appearance.role]
+                                    }}</span>
+                                    <a
+                                        :href="appearance.journalUrl"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-xs text-muted underline-offset-2 hover:text-accent hover:underline"
+                                        :aria-label="`Open the 750words page for ${appearance.dateLabel}`"
+                                        >750words</a
+                                    >
+                                </span>
                             </div>
                             <p
                                 v-if="appearance.question"

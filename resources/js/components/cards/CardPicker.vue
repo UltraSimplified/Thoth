@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CardImage from '@/components/cards/CardImage.vue';
-import { matchesCardQuery } from '@/lib/cards';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
+import { drawsLabel, matchesCardQuery, type DrawRole } from '@/lib/cards';
 import type { CardData } from '@/types/deck';
 import { computed, ref } from 'vue';
 
@@ -9,8 +10,10 @@ const props = withDefaults(
         cards: CardData[];
         /** Cards already in the reading, shown but not selectable again. */
         unavailableIds?: number[];
+        /** The role the chosen card will take, which sets the draw count each card shows. */
+        role?: DrawRole;
     }>(),
-    { unavailableIds: () => [] },
+    { unavailableIds: () => [], role: 'main' },
 );
 
 const emit = defineEmits<{ pick: [card: CardData] }>();
@@ -97,14 +100,22 @@ function isUnavailable(card: CardData): boolean {
                     type="button"
                     class="group block w-full rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
                     :disabled="isUnavailable(card)"
-                    :aria-label="`${card.name}${card.title ? `, ${card.title}` : ''}`"
+                    :aria-label="`${card.name}${card.title ? `, ${card.title}` : ''}. ${drawsLabel(card.draws, props.role)}`"
                     @click="emit('pick', card)"
                 >
-                    <CardImage
-                        :card="card"
-                        size="thumbnail"
-                        class="transition-transform group-hover:-translate-y-0.5"
-                    />
+                    <span class="relative block">
+                        <CardImage
+                            :card="card"
+                            size="thumbnail"
+                            class="transition-transform group-hover:-translate-y-0.5"
+                        />
+                        <DrawBadge
+                            :draws="card.draws"
+                            :suit="card.suit"
+                            :role="props.role"
+                            class="absolute -top-1.5 -right-1.5"
+                        />
+                    </span>
                     <span class="mt-1 block truncate text-xs text-muted">{{
                         card.name
                     }}</span>

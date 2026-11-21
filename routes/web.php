@@ -8,6 +8,7 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\RestoreController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +40,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
 
-    Route::inertia('/stats', 'Stats')->name('stats');
+    Route::get('/stats', [StatsController::class, 'show'])->name('stats');
     Route::inertia('/themes', 'Themes')->name('themes');
     Route::get('/import', [ImportController::class, 'show'])->name('imports');
     Route::post('/import/review', [ImportController::class, 'review'])->name('imports.review');

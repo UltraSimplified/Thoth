@@ -1,5 +1,12 @@
 export type Suit = 'wands' | 'cups' | 'swords' | 'disks';
 
+/** How often a card has been drawn, all time, in each role. */
+export interface CardDraws {
+    main: number;
+    jumper: number;
+    clarifier: number;
+}
+
 export interface CardData {
     id: number;
     slug: string;
@@ -28,6 +35,7 @@ export interface CardData {
     imageUrl: string;
     thumbnailUrl: string;
     birthRoles: string[];
+    draws: CardDraws;
 }
 
 /** Nodes are sephira keys such as "binah"; paths are path numbers 11 to 32. */
@@ -90,7 +98,10 @@ export interface Appearance {
     role: 'main' | 'jumper' | 'clarifier';
     question: string | null;
     eventNote: string | null;
+    /** The start of the reading's interpretation notes, for a main-card appearance. */
+    interpretation: string | null;
     url: string;
+    journalUrl: string;
 }
 
 export type TreePosition =

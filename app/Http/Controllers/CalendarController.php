@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Card;
 use App\Models\Day;
 use App\Models\Theme;
+use App\Services\CardCatalog;
 use App\Suit;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -38,19 +39,19 @@ class CalendarController extends Controller
     /**
      * The month grid, or the filtered list of days when the list view is chosen.
      */
-    public function show(Request $request, int $year, int $month): Response
+    public function show(Request $request, int $year, int $month, CardCatalog $catalog): Response
     {
         $month = CarbonImmutable::create($year, $month, 1)->startOfDay();
 
         if ($request->query('view') === 'list') {
-            return Inertia::render('Calendar', $this->listProps($request, $month));
+            return Inertia::render('Calendar', $this->listProps($request, $month, $catalog));
         }
 
         return Inertia::render('Calendar', [
             'view' => 'grid',
             'month' => $this->monthNavigation($month),
             'weekdays' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            'weeks' => $this->weeks($month),
+            'weeks' => $this->weeks($month, $catalog),
             'cardBackUrl' => asset('images/card-back.svg'),
         ]);
     }
@@ -78,8 +79,9 @@ class CalendarController extends Controller
      *
      * @return list<list<array<string, mixed>>>
      */
-    private function weeks(CarbonImmutable $month): array
+    private function weeks(CarbonImmutable $month, CardCatalog $catalog): array
     {
+        $birthRoles = $catalog->birthRoles();
         $start = $month->startOfMonth()->startOfWeek(CarbonInterface::MONDAY);
         $end = $month->endOfMonth()->endOfWeek(CarbonInterface::SUNDAY);
 
@@ -110,7 +112,10 @@ class CalendarController extends Controller
                     'name' => $reading->card->name,
                     'thumbnailUrl' => $reading->card->thumbnailUrl(),
                     'suit' => $reading->card->suit?->value,
+                    'draws' => $catalog->drawsFor($reading->card_id),
+                    'birthRoles' => $birthRoles[$reading->card_id] ?? [],
                 ],
+                'interpretation' => $reading?->interpretationPreview(),
                 'jumpers' => $reading?->jumpers->count() ?? 0,
                 'clarifiers' => $reading?->clarifiers->count() ?? 0,
             ];
@@ -127,7 +132,7 @@ class CalendarController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function listProps(Request $request, CarbonImmutable $month): array
+    private function listProps(Request $request, CarbonImmutable $month, CardCatalog $catalog): array
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -146,6 +151,8 @@ class CalendarController extends Controller
             ->simplePaginate(self::LIST_PAGE_SIZE)
             ->withQueryString();
 
+        $birthRoles = $catalog->birthRoles();
+
         return [
             'view' => 'list',
             'month' => $this->monthNavigation($month),
@@ -158,7 +165,7 @@ class CalendarController extends Controller
                 'themes' => Theme::query()->orderBy('name')->pluck('name')->values(),
             ],
             'days' => [
-                'data' => $page->getCollection()->map(fn (Day $day): array => $this->listRow($day))->values()->all(),
+                'data' => $page->getCollection()->map(fn (Day $day): array => $this->listRow($day, $catalog, $birthRoles))->values()->all(),
                 'prev_page_url' => $page->previousPageUrl(),
                 'next_page_url' => $page->nextPageUrl(),
             ],
@@ -228,9 +235,10 @@ class CalendarController extends Controller
     }
 
     /**
+     * @param  array<int, array<int, string>>  $birthRoles
      * @return array<string, mixed>
      */
-    private function listRow(Day $day): array
+    private function listRow(Day $day, CardCatalog $catalog, array $birthRoles): array
     {
         $reading = $day->reading;
 
@@ -238,10 +246,15 @@ class CalendarController extends Controller
             'date' => $day->date->toDateString(),
             'dateLabel' => $day->date->translatedFormat('l j F Y'),
             'url' => route('days.show', $day->date->toDateString()),
+            'journalUrl' => Day::journalUrlFor($day->date),
             'card' => $reading === null ? null : [
                 'name' => $reading->card->name,
                 'thumbnailUrl' => $reading->card->thumbnailUrl(),
+                'suit' => $reading->card->suit?->value,
+                'draws' => $catalog->drawsFor($reading->card_id),
+                'birthRoles' => $birthRoles[$reading->card_id] ?? [],
             ],
+            'interpretation' => $reading?->interpretationPreview(),
             'question' => $reading?->question,
             'eventNote' => $day->event_note,
             'resonated' => $day->resonated,

@@ -1,19 +1,26 @@
 <script setup lang="ts">
+import BirthBadge from '@/components/cards/BirthBadge.vue';
 import CardImage from '@/components/cards/CardImage.vue';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
+import InterpretationPopover from '@/components/cards/InterpretationPopover.vue';
 import EmptyStatePanel from '@/components/EmptyStatePanel.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { CardData } from '@/types/deck';
 import { Head, Link } from '@inertiajs/vue3';
+import { NotebookPen } from 'lucide-vue-next';
 
 interface NoteEntry {
     date: string;
     dateLabel: string;
     url: string;
+    journalUrl: string;
     eventNote: string;
     outcomeNote: string | null;
     resonated: boolean | null;
     themes: string[];
+    /** The start of the reading's interpretation notes, shown when the card is hovered. */
+    interpretation: string | null;
     card: CardData | null;
 }
 
@@ -48,8 +55,16 @@ function resonanceLabel(resonated: boolean | null): string {
                 :key="note.date"
                 class="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-[88px_minmax(0,1fr)]"
             >
-                <div v-if="note.card" class="w-20">
-                    <CardImage :card="note.card" size="thumbnail" />
+                <div v-if="note.card" class="relative w-20">
+                    <InterpretationPopover :text="note.interpretation">
+                        <CardImage :card="note.card" size="thumbnail" />
+                    </InterpretationPopover>
+                    <DrawBadge
+                        :draws="note.card.draws"
+                        :suit="note.card.suit"
+                        role="main"
+                        class="absolute -top-1.5 -right-1.5"
+                    />
                 </div>
                 <div class="min-w-0 space-y-2">
                     <div
@@ -61,13 +76,33 @@ function resonanceLabel(resonated: boolean | null): string {
                         >
                             {{ note.dateLabel }}
                         </Link>
-                        <span class="text-xs text-muted">{{
-                            resonanceLabel(note.resonated)
-                        }}</span>
+                        <span class="flex items-baseline gap-3">
+                            <span class="text-xs text-muted">{{
+                                resonanceLabel(note.resonated)
+                            }}</span>
+                            <a
+                                :href="note.journalUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-xs text-muted underline-offset-2 hover:text-accent hover:underline"
+                                :aria-label="`Open the 750words page for ${note.dateLabel}`"
+                                >750words</a
+                            >
+                        </span>
                     </div>
-                    <p v-if="note.card" class="text-sm text-muted">
-                        {{ note.card.name }}
-                    </p>
+                    <div
+                        v-if="note.card"
+                        class="flex flex-wrap items-center gap-2 text-sm text-muted"
+                    >
+                        <span>{{ note.card.name }}</span>
+                        <NotebookPen
+                            v-if="note.interpretation"
+                            :size="12"
+                            title="Has interpretation notes: hover the card to read them"
+                            aria-label="Has interpretation notes"
+                        />
+                        <BirthBadge :roles="note.card.birthRoles" />
+                    </div>
                     <p class="text-ink">{{ note.eventNote }}</p>
                     <p v-if="note.outcomeNote" class="text-sm text-muted">
                         Outcome: {{ note.outcomeNote }}

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -22,6 +23,21 @@ class Reading extends Model
 {
     /** @use HasFactory<ReadingFactory> */
     use HasFactory;
+
+    /**
+     * The longest stretch of interpretation notes sent to a hover popover. The day page shows the whole text.
+     */
+    private const PREVIEW_LENGTH = 600;
+
+    /**
+     * The interpretation notes cut to a length that suits a popover, or null when there are none.
+     */
+    public function interpretationPreview(): ?string
+    {
+        $notes = trim((string) $this->interpretation_notes);
+
+        return $notes === '' ? null : Str::limit($notes, self::PREVIEW_LENGTH, '…');
+    }
 
     /**
      * @return BelongsTo<Day, $this>

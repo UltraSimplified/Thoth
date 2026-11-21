@@ -62,8 +62,15 @@ final class Zodiac
      */
     public static function sunLongitudeOn(CarbonInterface $date): float
     {
-        $noonUtc = CarbonImmutable::create($date->year, $date->month, $date->day, 12, 0, 0, 'UTC');
-        $julianDay = $noonUtc->getTimestamp() / 86400 + 2440587.5;
+        return self::sunLongitudeAt(CarbonImmutable::create($date->year, $date->month, $date->day, 12, 0, 0, 'UTC'));
+    }
+
+    /**
+     * The Sun's ecliptic longitude at an instant, from the same low-precision solar formula.
+     */
+    public static function sunLongitudeAt(CarbonInterface $instant): float
+    {
+        $julianDay = $instant->getTimestamp() / 86400 + 2440587.5;
         $daysSinceJ2000 = $julianDay - 2451545.0;
 
         $meanLongitude = 280.460 + 0.9856474 * $daysSinceJ2000;

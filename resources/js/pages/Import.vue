@@ -6,6 +6,7 @@ import {
 } from '@/actions/App/Http/Controllers/ImportController';
 import CardImage from '@/components/cards/CardImage.vue';
 import CardPicker from '@/components/cards/CardPicker.vue';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
 import EmptyStatePanel from '@/components/EmptyStatePanel.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -324,10 +325,25 @@ function startOver(): void {
                                 v-if="row.card_id !== null"
                                 class="flex items-center gap-3"
                             >
-                                <div class="w-14" v-if="cardFor(row.card_id)">
+                                <div
+                                    class="relative w-14"
+                                    v-if="cardFor(row.card_id)"
+                                >
                                     <CardImage
                                         :card="cardFor(row.card_id) as CardData"
                                         size="thumbnail"
+                                    />
+                                    <DrawBadge
+                                        :draws="
+                                            (cardFor(row.card_id) as CardData)
+                                                .draws
+                                        "
+                                        :suit="
+                                            (cardFor(row.card_id) as CardData)
+                                                .suit
+                                        "
+                                        role="main"
+                                        class="absolute -top-1.5 -right-1.5"
                                     />
                                 </div>
                                 <div class="space-y-1">
@@ -484,6 +500,7 @@ function startOver(): void {
                         <CardPicker
                             :cards="cards"
                             :unavailable-ids="usedIdsFor(row)"
+                            :role="picking?.slot ?? 'main'"
                             @pick="pick"
                         />
                     </section>

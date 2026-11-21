@@ -1,11 +1,29 @@
 <script setup lang="ts">
+import BirthBadge from '@/components/cards/BirthBadge.vue';
+import DrawBadge from '@/components/cards/DrawBadge.vue';
+import InterpretationPopover from '@/components/cards/InterpretationPopover.vue';
 import EmptyStatePanel from '@/components/EmptyStatePanel.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { drawsLabel } from '@/lib/cards';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { Suit } from '@/types/deck';
+import type { CardDraws, Suit } from '@/types/deck';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import {
+    ChevronLeft,
+    ChevronRight,
+    NotebookPen,
+    Sparkles,
+} from 'lucide-vue-next';
 import { computed, onMounted, reactive } from 'vue';
+
+/** The main card of a day, as the grid and the list show it. */
+interface DayCard {
+    name: string;
+    thumbnailUrl: string;
+    suit: Suit | null;
+    draws: CardDraws;
+    birthRoles: string[];
+}
 
 interface GridCell {
     date: string;
@@ -16,7 +34,9 @@ interface GridCell {
     isFuture: boolean;
     url: string;
     noteOnly: boolean;
-    card: { name: string; thumbnailUrl: string; suit: Suit | null } | null;
+    card: DayCard | null;
+    /** The start of the reading's interpretation notes, shown when the card is hovered. */
+    interpretation: string | null;
     jumpers: number;
     clarifiers: number;
 }
@@ -25,7 +45,9 @@ interface ListRow {
     date: string;
     dateLabel: string;
     url: string;
-    card: { name: string; thumbnailUrl: string } | null;
+    journalUrl: string;
+    card: DayCard | null;
+    interpretation: string | null;
     question: string | null;
     eventNote: string | null;
     resonated: boolean | null;
@@ -102,6 +124,20 @@ const suitBorder: Record<string, string> = {
     disks: 'border-t-disks',
     major: 'border-t-majors',
 };
+
+/** What a tile says to a screen reader, since the tile is one link. */
+function tileLabel(cell: GridCell): string {
+    return [
+        cell.date,
+        cell.card?.name,
+        cell.card ? drawsLabel(cell.card.draws, 'main') : null,
+        cell.card?.birthRoles.length ? 'birth card' : null,
+        cell.interpretation ? 'has interpretation notes' : null,
+        cell.noteOnly ? 'note only' : null,
+    ]
+        .filter((part) => part)
+        .join(', ');
+}
 
 function borderFor(cell: GridCell): string {
     if (cell.card === null) {
@@ -244,7 +280,7 @@ function resonanceLabel(resonated: boolean | null): string {
                         >
                             <Link
                                 :href="cell.url"
-                                :aria-label="`${cell.date}${cell.card ? `, ${cell.card.name}` : ''}${cell.noteOnly ? ', note only' : ''}`"
+                                :aria-label="tileLabel(cell)"
                                 class="flex min-h-14 flex-col gap-1 rounded-md border border-t-4 border-line bg-surface p-1 text-left transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:min-h-24"
                                 :class="[
                                     borderFor(cell),
@@ -263,13 +299,26 @@ function resonanceLabel(resonated: boolean | null): string {
                                     "
                                     >{{ cell.dayNumber }}</span
                                 >
-                                <img
+                                <InterpretationPopover
                                     v-if="cell.card"
-                                    :src="cell.card.thumbnailUrl"
-                                    :alt="cell.card.name"
-                                    loading="lazy"
-                                    class="aspect-[3/5] w-full rounded-sm object-cover"
-                                />
+                                    :text="cell.interpretation"
+                                >
+                                    <span class="relative block">
+                                        <img
+                                            :src="cell.card.thumbnailUrl"
+                                            :alt="cell.card.name"
+                                            loading="lazy"
+                                            class="aspect-[3/5] w-full rounded-sm object-cover"
+                                        />
+                                        <DrawBadge
+                                            :draws="cell.card.draws"
+                                            :suit="cell.card.suit"
+                                            role="main"
+                                            size="xs"
+                                            class="absolute -top-1 -right-1"
+                                        />
+                                    </span>
+                                </InterpretationPopover>
                                 <img
                                     v-else-if="cell.isFuture"
                                     :src="cardBackUrl"
@@ -292,6 +341,17 @@ function resonanceLabel(resonated: boolean | null): string {
                                         >○</span
                                     >
                                     <span v-if="cell.noteOnly">·note</span>
+                                    <NotebookPen
+                                        v-if="cell.interpretation"
+                                        :size="10"
+                                        aria-hidden="true"
+                                    />
+                                    <Sparkles
+                                        v-if="cell.card?.birthRoles.length"
+                                        :size="10"
+                                        class="text-accent"
+                                        aria-hidden="true"
+                                    />
                                 </span>
                             </Link>
                         </td>
@@ -467,13 +527,23 @@ function resonanceLabel(resonated: boolean | null): string {
                     :key="row.date"
                     class="grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-[72px_minmax(0,1fr)]"
                 >
-                    <img
-                        v-if="row.card"
-                        :src="row.card.thumbnailUrl"
-                        :alt="row.card.name"
-                        loading="lazy"
-                        class="aspect-[3/5] w-16 rounded-sm object-cover"
-                    />
+                    <div v-if="row.card" class="relative w-16">
+                        <InterpretationPopover :text="row.interpretation">
+                            <img
+                                :src="row.card.thumbnailUrl"
+                                :alt="row.card.name"
+                                loading="lazy"
+                                class="aspect-[3/5] w-16 rounded-sm object-cover"
+                            />
+                        </InterpretationPopover>
+                        <DrawBadge
+                            :draws="row.card.draws"
+                            :suit="row.card.suit"
+                            role="main"
+                            class="absolute -top-1.5 -right-1.5"
+                        />
+                    </div>
+                    <div v-else class="hidden sm:block" aria-hidden="true" />
                     <div class="min-w-0 space-y-1.5">
                         <div
                             class="flex flex-wrap items-baseline justify-between gap-2"
@@ -483,13 +553,33 @@ function resonanceLabel(resonated: boolean | null): string {
                                 class="text-sm font-medium text-ink hover:text-accent hover:underline"
                                 >{{ row.dateLabel }}</Link
                             >
-                            <span class="text-xs text-muted">{{
-                                resonanceLabel(row.resonated)
-                            }}</span>
+                            <span class="flex items-baseline gap-3">
+                                <span class="text-xs text-muted">{{
+                                    resonanceLabel(row.resonated)
+                                }}</span>
+                                <a
+                                    :href="row.journalUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-xs text-muted underline-offset-2 hover:text-accent hover:underline"
+                                    :aria-label="`Open the 750words page for ${row.dateLabel}`"
+                                    >750words</a
+                                >
+                            </span>
                         </div>
-                        <p v-if="row.card" class="text-sm text-muted">
-                            {{ row.card.name }}
-                        </p>
+                        <div
+                            v-if="row.card"
+                            class="flex flex-wrap items-center gap-2 text-sm text-muted"
+                        >
+                            <span>{{ row.card.name }}</span>
+                            <NotebookPen
+                                v-if="row.interpretation"
+                                :size="12"
+                                title="Has interpretation notes: hover the card to read them"
+                                aria-label="Has interpretation notes"
+                            />
+                            <BirthBadge :roles="row.card.birthRoles" />
+                        </div>
                         <p v-if="row.question" class="text-sm text-ink">
                             {{ row.question }}
                         </p>

@@ -46,7 +46,7 @@ final class DayPage
             'cards' => $this->cards->all(),
             'themeNames' => Theme::query()->orderBy('name')->pluck('name')->values(),
             'tree' => $this->treeData($day),
-            'journalUrl' => 'https://750words.com/account/stats/'.$date->toDateString(),
+            'journalUrl' => Day::journalUrlFor($date),
             'showJournalReminder' => ! $this->settings->journalTimezoneConfirmed(),
         ];
     }
