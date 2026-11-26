@@ -16,7 +16,7 @@ use Inertia\Response;
 class SettingsController extends Controller
 {
     /**
-     * The settings page: theme, birth date and the birth cards it produces, season, Tree placement and excerpts.
+     * The settings page: theme, birth date and the birth cards it produces, season and whether the calendar shows it, Tree placement and excerpts.
      */
     public function show(AppSettings $settings, CardCatalog $catalog): Response
     {
@@ -28,6 +28,7 @@ class SettingsController extends Controller
                 'seasonDefinition' => $settings->seasonDefinition()->value,
                 'treePlacement' => $settings->treePlacement()->value,
                 'showExcerpts' => $settings->showExcerpts(),
+                'showSeasonOnCalendar' => $settings->showSeasonOnCalendar(),
             ],
             'birthCards' => collect($catalog->birthEntries())
                 ->map(fn (array $entry): array => [
@@ -66,6 +67,10 @@ class SettingsController extends Controller
 
         if (array_key_exists('show_excerpts', $validated)) {
             $settings->setShowExcerpts((bool) $validated['show_excerpts']);
+        }
+
+        if (array_key_exists('show_season_on_calendar', $validated)) {
+            $settings->setShowSeasonOnCalendar((bool) $validated['show_season_on_calendar']);
         }
 
         if (array_key_exists('journal_timezone_confirmed', $validated) && $validated['journal_timezone_confirmed']) {

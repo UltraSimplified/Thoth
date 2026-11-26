@@ -4,6 +4,8 @@ use App\Models\Card;
 use App\Models\Day;
 use App\Models\Theme;
 use App\Models\User;
+use App\SeasonDefinition;
+use App\Services\AppSettings;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DeckSeeder;
 use Illuminate\Support\Facades\Date;
@@ -131,4 +133,93 @@ it('flags only the days after today, so only empty future tiles show the card-ba
         ->and($cells['2026-10-12']['isFuture'])->toBeFalse()
         ->and($cells['2026-10-11']['isFuture'])->toBeFalse()
         ->and($response->viewData('page')['props']['cardBackUrl'])->toEndWith('/images/card-back.svg');
+});
+
+/**
+ * Choose a season definition and turn on the season heading, as the settings page does.
+ */
+function headMonthsWithSeasons(SeasonDefinition $definition): void
+{
+    $settings = app(AppSettings::class);
+    $settings->setSeasonDefinition($definition);
+    $settings->setShowSeasonOnCalendar(true);
+}
+
+it('heads the month with its plain label until the season heading is turned on', function () {
+    app(AppSettings::class)->setSeasonDefinition(SeasonDefinition::Celtic);
+
+    $this->get('/calendar/2026/11')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('month.label', 'November 2026')
+            ->where('month.season', null)
+        );
+});
+
+it('turns the season heading on from the settings page', function () {
+    $this->patch(route('settings.update'), ['show_season_on_calendar' => true])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect(app(AppSettings::class)->showSeasonOnCalendar())->toBeTrue();
+
+    $this->get('/settings')
+        ->assertInertia(fn (Assert $page) => $page->where('settings.showSeasonOnCalendar', true));
+});
+
+it('rejects a season heading setting that is not true or false', function () {
+    $this->patch(route('settings.update'), ['show_season_on_calendar' => 'sometimes'])
+        ->assertSessionHasErrors(['show_season_on_calendar' => 'The show season on calendar field must be true or false.']);
+
+    expect(app(AppSettings::class)->showSeasonOnCalendar())->toBeFalse();
+});
+
+it('heads a Celtic month with its fire festival and every month the season spans', function () {
+    headMonthsWithSeasons(SeasonDefinition::Celtic);
+
+    $this->get('/calendar/2026/11')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('month.label', 'November 2026')
+            ->where('month.season', [
+                'name' => 'Samhain',
+                'months' => [
+                    ['label' => 'November 2026', 'current' => true],
+                    ['label' => 'December', 'current' => false],
+                    ['label' => 'January', 'current' => false],
+                ],
+                'turning' => null,
+            ])
+        );
+});
+
+it('keeps the season heading across the new year and in the list view', function () {
+    headMonthsWithSeasons(SeasonDefinition::Meteorological);
+
+    $this->get('/calendar/2027/1?view=list')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('view', 'list')
+            ->where('month.season.name', 'Winter')
+            ->where('month.season.months', [
+                ['label' => 'December', 'current' => false],
+                ['label' => 'January 2027', 'current' => true],
+                ['label' => 'February', 'current' => false],
+            ])
+        );
+});
+
+it('heads an astronomical month with the season holding most of it and names the season that opens before it ends', function () {
+    headMonthsWithSeasons(SeasonDefinition::Astronomical);
+
+    $this->get('/calendar/2026/12')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('month.season', [
+                'name' => 'Autumn',
+                'months' => [
+                    ['label' => 'September', 'current' => false],
+                    ['label' => 'October', 'current' => false],
+                    ['label' => 'November', 'current' => false],
+                    ['label' => 'December 2026', 'current' => true],
+                ],
+                'turning' => ['name' => 'Winter', 'date' => '21 December'],
+            ])
+        );
 });

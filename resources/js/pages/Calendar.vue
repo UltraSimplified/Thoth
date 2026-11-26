@@ -71,6 +71,12 @@ const props = defineProps<{
     view: 'grid' | 'list';
     month: {
         label: string;
+        /** Set when the calendar is chosen in settings to head each month with its season. */
+        season: {
+            name: string;
+            months: { label: string; current: boolean }[];
+            turning: { name: string; date: string } | null;
+        } | null;
         prevUrl: string;
         nextUrl: string;
         todayUrl: string;
@@ -116,6 +122,34 @@ onMounted(() => {
 });
 
 const weekRows = computed(() => props.weeks ?? []);
+
+/** The season heading split around the month on show, so that month can be emphasised. */
+const seasonHeading = computed(() => {
+    const season = props.month.season;
+
+    if (season === null) {
+        return null;
+    }
+
+    const labels = season.months.map((seasonMonth) => seasonMonth.label);
+    const currentIndex = season.months.findIndex(
+        (seasonMonth) => seasonMonth.current,
+    );
+
+    return {
+        name: season.name,
+        before: labels
+            .slice(0, currentIndex)
+            .map((label) => `${label}, `)
+            .join(''),
+        current: labels[currentIndex],
+        after: labels
+            .slice(currentIndex + 1)
+            .map((label) => `, ${label}`)
+            .join(''),
+        turning: season.turning,
+    };
+});
 
 const suitBorder: Record<string, string> = {
     wands: 'border-t-wands',
@@ -192,6 +226,15 @@ function resonanceLabel(resonated: boolean | null): string {
 
     <AppLayout>
         <PageHeader title="Calendar" :subtitle="month.label">
+            <template v-if="seasonHeading" #subtitle>
+                {{ seasonHeading.name }} ({{ seasonHeading.before
+                }}<em class="text-ink">{{ seasonHeading.current }}</em
+                >{{ seasonHeading.after }})
+                <template v-if="seasonHeading.turning">
+                    · {{ seasonHeading.turning.name }} from
+                    {{ seasonHeading.turning.date }}
+                </template>
+            </template>
             <template #actions>
                 <nav
                     aria-label="Calendar view"

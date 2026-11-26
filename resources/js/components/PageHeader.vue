@@ -10,8 +10,11 @@ withDefaults(defineProps<{ title: string; subtitle?: string }>(), {
     >
         <div>
             <h1 class="font-heading text-2xl text-ink">{{ title }}</h1>
-            <p v-if="subtitle" class="mt-1 text-sm text-muted">
-                {{ subtitle }}
+            <p
+                v-if="subtitle || $slots.subtitle"
+                class="mt-1 text-sm text-muted"
+            >
+                <slot name="subtitle">{{ subtitle }}</slot>
             </p>
         </div>
         <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">

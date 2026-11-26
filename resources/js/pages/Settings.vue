@@ -19,6 +19,7 @@ interface SettingsData {
     seasonDefinition: string;
     treePlacement: string;
     showExcerpts: boolean;
+    showSeasonOnCalendar: boolean;
 }
 
 const props = defineProps<{
@@ -30,6 +31,7 @@ const props = defineProps<{
 const birthDate = ref(props.settings.birthDate ?? '');
 const seasonDefinition = ref(props.settings.seasonDefinition);
 const treePlacement = ref(props.settings.treePlacement);
+const showSeasonOnCalendar = ref(props.settings.showSeasonOnCalendar);
 
 // The date in London, so "today" is the owner's day rather than the UTC day.
 const today = new Intl.DateTimeFormat('en-CA', {
@@ -49,6 +51,10 @@ function saveBirthDate(): void {
 
 function saveSeason(): void {
     save({ season_definition: seasonDefinition.value });
+}
+
+function saveShowSeasonOnCalendar(): void {
+    save({ show_season_on_calendar: showSeasonOnCalendar.value });
 }
 
 function saveTreePlacement(): void {
@@ -182,8 +188,18 @@ function submitRestore(): void {
                 </label>
                 <p class="text-sm text-muted">
                     Sets where each season starts and ends when the Stats page
-                    shows a season.
+                    or the calendar shows a season.
                 </p>
+                <label class="flex items-center gap-3 text-sm text-ink">
+                    <input
+                        v-model="showSeasonOnCalendar"
+                        type="checkbox"
+                        class="size-5 accent-[var(--accent)]"
+                        @change="saveShowSeasonOnCalendar"
+                    />
+                    Head each calendar month with its season, such as Samhain
+                    (November, December, January)
+                </label>
             </section>
 
             <section

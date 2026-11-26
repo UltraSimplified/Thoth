@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Card;
 use App\Models\Day;
 use App\Models\Theme;
+use App\SeasonDefinition;
+use App\Services\AppSettings;
 use App\Services\CardCatalog;
+use App\Stats\SeasonCalendar;
 use App\Suit;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -40,17 +43,30 @@ class CalendarController extends Controller
     /**
      * The month grid, or the filtered list of days when the list view is chosen.
      */
-    public function show(Request $request, int $year, int $month, CardCatalog $catalog): Response
-    {
+    public function show(
+        Request $request,
+        int $year,
+        int $month,
+        CardCatalog $catalog,
+        AppSettings $settings,
+        SeasonCalendar $seasons,
+    ): Response {
         $month = CarbonImmutable::create($year, $month, 1)->startOfDay();
 
+        $navigation = [
+            ...$this->monthNavigation($month),
+            'season' => $settings->showSeasonOnCalendar()
+                ? $this->seasonHeading($month, $seasons, $settings->seasonDefinition())
+                : null,
+        ];
+
         if ($request->query('view') === 'list') {
-            return Inertia::render('Calendar', $this->listProps($request, $month, $catalog));
+            return Inertia::render('Calendar', $this->listProps($request, $navigation, $catalog));
         }
 
         return Inertia::render('Calendar', [
             'view' => 'grid',
-            'month' => $this->monthNavigation($month),
+            'month' => $navigation,
             'weekdays' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             'weeks' => $this->weeks($month, $catalog),
             'cardBackUrl' => asset('images/card-back.svg'),
@@ -72,6 +88,39 @@ class CalendarController extends Controller
             'todayUrl' => route('calendar'),
             'gridUrl' => route('calendar.month', ['year' => $month->year, 'month' => $month->month, 'view' => 'grid']),
             'listUrl' => route('calendar.month', ['year' => $month->year, 'month' => $month->month, 'view' => 'list']),
+        ];
+    }
+
+    /**
+     * The season that holds most of the month's days, with every month it touches, so the heading can read
+     * "Samhain (November 2026, December, January)". Astronomical seasons turn late in a month, so that month
+     * also names the season that opens before it ends.
+     *
+     * @return array{name: string, months: list<array{label: string, current: bool}>, turning: array{name: string, date: string}|null}
+     */
+    private function seasonHeading(CarbonImmutable $month, SeasonCalendar $seasons, SeasonDefinition $definition): array
+    {
+        $season = $seasons->seasonOn($month->setDay(15), $definition);
+        $lastDaySeason = $seasons->seasonOn($month->endOfMonth(), $definition);
+
+        $months = [];
+
+        for ($cursor = $season['start']->startOfMonth(); $cursor->lte($season['end']); $cursor = $cursor->addMonthNoOverflow()) {
+            $isCurrent = $cursor->isSameMonth($month);
+
+            $months[] = [
+                'label' => $cursor->translatedFormat($isCurrent ? 'F Y' : 'F'),
+                'current' => $isCurrent,
+            ];
+        }
+
+        return [
+            'name' => $season['name'],
+            'months' => $months,
+            'turning' => $lastDaySeason['name'] === $season['name'] ? null : [
+                'name' => $lastDaySeason['name'],
+                'date' => $lastDaySeason['start']->translatedFormat('j F'),
+            ],
         ];
     }
 
@@ -131,9 +180,10 @@ class CalendarController extends Controller
     }
 
     /**
+     * @param  array<string, mixed>  $navigation
      * @return array<string, mixed>
      */
-    private function listProps(Request $request, CarbonImmutable $month, CardCatalog $catalog): array
+    private function listProps(Request $request, array $navigation, CardCatalog $catalog): array
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -156,7 +206,7 @@ class CalendarController extends Controller
 
         return [
             'view' => 'list',
-            'month' => $this->monthNavigation($month),
+            'month' => $navigation,
             'filters' => $filters,
             'options' => [
                 'suits' => collect(Suit::cases())->map(fn (Suit $suit): array => ['value' => $suit->value, 'label' => $suit->label()])->values(),

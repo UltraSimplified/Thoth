@@ -25,6 +25,8 @@ final class AppSettings
 
     public const SHOW_EXCERPTS = 'show_excerpts';
 
+    public const SHOW_SEASON_ON_CALENDAR = 'show_season_on_calendar';
+
     public const JOURNAL_TIMEZONE_CONFIRMED = 'journal_timezone_confirmed';
 
     public function theme(): ThemePreference
@@ -65,6 +67,14 @@ final class AppSettings
         return Setting::read(self::SHOW_EXCERPTS, '0') === '1';
     }
 
+    /**
+     * Whether the calendar heads each month with the season it falls in, under the season definition above.
+     */
+    public function showSeasonOnCalendar(): bool
+    {
+        return Setting::read(self::SHOW_SEASON_ON_CALENDAR, '0') === '1';
+    }
+
     public function journalTimezoneConfirmed(): bool
     {
         return Setting::read(self::JOURNAL_TIMEZONE_CONFIRMED, '0') === '1';
@@ -98,5 +108,10 @@ final class AppSettings
     public function setShowExcerpts(bool $showExcerpts): void
     {
         Setting::write(self::SHOW_EXCERPTS, $showExcerpts ? '1' : '0');
+    }
+
+    public function setShowSeasonOnCalendar(bool $showSeasonOnCalendar): void
+    {
+        Setting::write(self::SHOW_SEASON_ON_CALENDAR, $showSeasonOnCalendar ? '1' : '0');
     }
 }

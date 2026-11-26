@@ -31,6 +31,7 @@ class UpdateSettingsRequest extends FormRequest
             'season_definition' => ['sometimes', Rule::enum(SeasonDefinition::class)],
             'tree_placement' => ['sometimes', Rule::enum(TreePlacementStyle::class)],
             'show_excerpts' => ['sometimes', 'boolean'],
+            'show_season_on_calendar' => ['sometimes', 'boolean'],
             'journal_timezone_confirmed' => ['sometimes', 'boolean'],
         ];
     }
