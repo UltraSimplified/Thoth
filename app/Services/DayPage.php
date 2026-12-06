@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Models\Day;
+use App\Models\Spread;
 use App\Models\Theme;
 use Carbon\CarbonImmutable;
 
 /**
- * Builds the props shared by the Today screen, the day page and the day edit page.
+ * Builds the props shared by the Today screen, the day page and the day edit page, including the Celtic Cross
+ * spreads laid on the date, which are listed beside the day's reading but never counted with it.
  */
 final class DayPage
 {
@@ -48,7 +50,30 @@ final class DayPage
             'tree' => $this->treeData($day),
             'journalUrl' => Day::journalUrlFor($date),
             'showJournalReminder' => ! $this->settings->journalTimezoneConfirmed(),
+            'spreads' => $this->spreadsOn($date),
         ];
+    }
+
+    /**
+     * The Celtic Cross spreads laid on a date, in the order they were started, each linking to its page.
+     *
+     * @return list<array{id: int, url: string, startedAt: string, question: string|null, significatorName: string, complete: bool}>
+     */
+    private function spreadsOn(CarbonImmutable $date): array
+    {
+        return array_values(Spread::query()
+            ->onDate($date)
+            ->with('significator')
+            ->get()
+            ->map(fn (Spread $spread): array => [
+                'id' => $spread->id,
+                'url' => route('spreads.show', $spread),
+                'startedAt' => $spread->started_at->format('H:i'),
+                'question' => $spread->question,
+                'significatorName' => $spread->significator->name,
+                'complete' => $spread->isComplete(),
+            ])
+            ->all());
     }
 
     /**

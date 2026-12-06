@@ -2,26 +2,30 @@
 
 namespace App\Services;
 
+use App\CelticCrossPosition;
 use App\Models\Card;
+use App\Models\Spread;
+use App\Models\SpreadCard;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Restores a backup made by BackupExporter into the signed-in member's data, whoever exported it. Days in the
- * backup replace the member's days with the same dates; their other days are left alone. Every card slug is
- * checked before anything is written.
+ * backup replace the member's days with the same dates, and spreads replace the member's spreads started at the
+ * same time; everything else is left alone. Every card slug is checked before anything is written.
  */
 final class BackupRestorer
 {
     public function __construct(
         private readonly DayWriter $writer,
         private readonly MemberDeck $deck,
+        private readonly SpreadWriter $spreads,
     ) {}
 
     /**
      * @param  array<string, mixed>  $backup  A validated backup (see RestoreBackupRequest)
-     * @return array{days: int, card_notes: int}
+     * @return array{days: int, card_notes: int, spreads: int}
      */
     public function restore(array $backup): array
     {
@@ -41,7 +45,15 @@ final class BackupRestorer
                 $this->deck->saveNote($cards[$entry['card']], $entry['note']);
             }
 
-            return ['days' => $days, 'card_notes' => count($backup['card_notes'])];
+            foreach ($backup['spreads'] as $entry) {
+                $this->restoreSpread($entry, $cardIds);
+            }
+
+            return [
+                'days' => $days,
+                'card_notes' => count($backup['card_notes']),
+                'spreads' => count($backup['spreads']),
+            ];
         });
     }
 
@@ -71,6 +83,48 @@ final class BackupRestorer
     }
 
     /**
+     * Replace the member's spread started at the same time, if any, with the one in the backup. A spread with all
+     * ten cards is complete, counted from when it was started (the backup does not hold when it was finished),
+     * and its interpretation is rebuilt from the card notes as they are now, after the backup's notes are restored.
+     *
+     * @param  array{date: string, started_at: string, significator: string, question: ?string, reflection: ?string, cards: list<array{position: int, card: string, rings_true: ?bool}>}  $entry
+     * @param  array<string, int>  $cardIds
+     */
+    private function restoreSpread(array $entry, array $cardIds): void
+    {
+        $startedAt = CarbonImmutable::parse($entry['started_at'])->setTimezone(config('app.timezone'));
+
+        Spread::query()
+            ->where('started_at', $startedAt)
+            ->get()
+            ->each(fn (Spread $spread) => $this->spreads->delete($spread));
+
+        $spread = Spread::query()->create([
+            'date' => $entry['date'],
+            'started_at' => $startedAt,
+            'significator_card_id' => $cardIds[$entry['significator']],
+            'question' => $entry['question'],
+            'reflection' => $entry['reflection'],
+        ]);
+
+        foreach ($entry['cards'] as $placed) {
+            SpreadCard::query()->create([
+                'spread_id' => $spread->id,
+                'position' => CelticCrossPosition::from($placed['position']),
+                'card_id' => $cardIds[$placed['card']],
+                'rings_true' => $placed['rings_true'],
+            ]);
+        }
+
+        if (count($entry['cards']) === count(CelticCrossPosition::cases())) {
+            $spread->update([
+                'completed_at' => $startedAt,
+                'interpretation' => $this->spreads->interpretationOf($spread),
+            ]);
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $backup
      * @param  array<string, int>  $cardIds
      */
@@ -87,6 +141,11 @@ final class BackupRestorer
 
         foreach ($backup['card_notes'] as $entry) {
             $slugs[] = $entry['card'];
+        }
+
+        foreach ($backup['spreads'] as $entry) {
+            $slugs[] = $entry['significator'];
+            array_push($slugs, ...array_column($entry['cards'], 'card'));
         }
 
         $missing = array_values(array_unique(array_filter(

@@ -43,6 +43,7 @@ The app runs as a web app (Laravel + Vue 3 via Inertia) and is packaged for Andr
 - **Clarifier**: an extra card drawn on the same day to clarify the main card. A reading can have any number of clarifiers, kept in the order drawn.
 - **Card**: one of the 78 cards of the Thoth deck, seeded once with its full attributions (section 3.1).
 - **Theme**: a free-form tag describing the broad theme of a day, added in hindsight (section 4.7). For example, a day about money can be tagged "money".
+- **Spread**: a guided Celtic Cross laid now and then on top of the day's own card, which serves as its significator (section 4.11). Several can be laid on one day. A spread is kept apart from the daily reading: its cards never count towards the statistics, draw counts or a card's appearances.
 - **Birth cards**: your personal significators calculated from your date of birth, set once in settings (section 4.4).
 
 ### 3.1 Card attributions
@@ -58,6 +59,7 @@ Every card is seeded with:
     - Aces and Princesses: the quadrant of the heavens they rule (no decan)
 - Tree of Life position (section 4.3)
 - thothreadings.com URL and image path
+- A drafted meaning: one or two lines in original wording, drawn from the attributions above. A spread's interpretation uses it for a card the member has written no note on (section 4.11).
 
 ---
 
@@ -194,6 +196,8 @@ The core daily flow, built on the card picker, the tree and the journal link.
 
 **The sky today:** a small card at the top of Today shows the Moon's phase, drawn from the Moon's angle to the Sun, with how much of it is lit and what the phase is said to mean. It also gives the signs the Sun and the Moon are in, with a line on each, when the Sun moves into its next sign, and the dates of the next full and new moons. It links the Thoth cards the Sun's place calls up: its Sun-sign Atu, decan card and court card, by the birth-card rules in 4.4. Positions come from low-precision formulae (the Moon to about 0.3°), which is plenty for a phase and a sign.
 
+**Celtic Cross:** once the day's card is logged, Today lists the day's spreads and offers "Lay a Celtic Cross" (4.11).
+
 Each day also has its own page (`/days/{date}`) showing the same content, used by the calendar and lists later.
 
 ### 4.7 Evening section: outcomes, resonance and themes
@@ -230,7 +234,46 @@ Built once seven months of real days had been brought in, so it could be designe
 Built last in the core log, once every kind of data it covers exists.
 
 - CSV and JSON export of days, readings, jumpers, clarifiers, themes and card notes.
-- JSON import for restore from a backup.
+- The JSON backup also holds the member's Celtic Cross spreads (4.11): each one's date, time started, significator, question, cards by position, rings-true answers and paragraph. It leaves out the interpretation, which restoring rebuilds from the card notes as they are then.
+- JSON import for restore from a backup. A day in the backup replaces the member's day with the same date, and a spread replaces the member's spread started at the same time, so restoring twice makes no copies. Backups made before spreads existed (version 1) still restore, and leave the member's spreads alone.
+
+### 4.11 Celtic Cross spreads
+
+Some days call for a fuller look than one card gives. A Celtic Cross can be laid now and then, from the physical deck, on top of the day's own card, and is kept apart from the daily record: its cards never count towards the statistics, draw counts, a card's appearances, the calendar or the Notes page.
+
+**Positions.** Ten positions in Waite's order, each read for the day:
+
+1. The heart of the day (covers)
+2. What helps or hinders it (crosses)
+3. The best it can reach (crowns)
+4. What drives it underneath (beneath)
+5. What is passing (behind)
+6. What is coming (before)
+7. How you meet it (self)
+8. The people and setting around you (house)
+9. Hopes and fears
+10. How it resolves (outcome)
+
+**Laying a spread.**
+
+- **Readings → Celtic Cross** lists the member's spreads, newest first, with the date, question and significator; unfinished spreads are marked. "New reading" takes an optional question (up to 255 characters).
+- A spread is always for today and is laid on today's main card, the significator, which the member takes out of the deck before shuffling. With no card logged today, "New reading" goes to Today with a note to log the card first. Several spreads can be laid on one day, and a spread keeps the significator it was started with, even if the daily card changes afterwards. A spread finished after midnight keeps the day it was started.
+- The spread page draws the cross and the staff, with the significator under positions 1 and 2, and lights the first empty position. The member picks the card they drew from the same card picker as Today; the significator and cards already placed can't be picked again. Choosing a filled position changes its card, which clears that position's answer and rebuilds the interpretation. On phones the cross sits above the staff.
+- Once all ten are placed, the interpretation appears. Each line has "Rings true" and "Doesn't", saved at once and cleared by choosing the same answer again, and the member can write one paragraph of reflection (up to 5,000 characters).
+- Today and each day's page list that day's spreads, each opening its spread, and Today offers "Lay a Celtic Cross" once the day's card is logged. A spread links back to its day. A spread can be deleted after confirming; the day and its reading are untouched.
+
+**Interpretation.** Built inside the app when the tenth card is placed; nothing is sent to an outside service.
+
+- **One line per position.** Each line names the position, gives the card's meaning and says how its neighbours affect it.
+- **A card's meaning.** The first paragraph of the member's own note on the card (4.2), cut to about 280 characters; otherwise the card's drafted meaning (3.1). Another member's note is never used.
+- **Elemental dignity.** Each card counts as its element: the suit's for pips and courts, the sign's or element's for the zodiacal and elemental Majors, and none for the seven planetary Majors. Fire and Water weaken each other, as do Air and Earth; every other pairing, the same element included, strengthens. A card is strengthened or weakened by whichever happens more often among its neighbours, and mixed on a tie. The neighbours are fixed by the layout:
+    - The significator lies under positions 1 and 2.
+    - Position 1 also touches positions 2 to 6.
+    - Positions 3 to 6 each touch position 1 only.
+    - In the staff, each of 7 to 10 touches the positions directly above and below it.
+- **Summary.** Opens from the significator's meaning, then names the suit or suits holding the most of the ten cards: Wands point to drive and work, Cups to feelings and people, Swords to thoughts and friction, Disks to body, money and practical matters.
+- **Unusual balance.** The summary also says when the ten cards hold a count that chance gives less than one time in twenty: six or more Majors (about 3.5%, an unusually weighty day), no Majors (about 3.6%, an unusually light one), or five or more of one suit (about 2.1%, a strong lean to that suit).
+- **Kept as shown.** The interpretation is stored with the spread and rebuilt only when one of its cards is changed, so editing a card note later never rewrites a past reading.
 
 ---
 
@@ -302,18 +345,20 @@ Every analysis can show the selected period beside the previous one (this season
 
 ## 7. Routes and Pages (Inertia)
 
-| Route                      | Page                                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                        | Today                                                                                                                                |
-| `/days/{date}`             | Day page (reading, jumpers, clarifiers, notes, evening section)                                                                      |
-| `/days/{date}/edit`        | Edit a day (until locked)                                                                                                            |
-| `/calendar/{year}/{month}` | Calendar (grid or list)                                                                                                              |
-| `/cards`                   | Card index (78 cards)                                                                                                                |
-| `/cards/{card:slug}`       | Card page with appearance history                                                                                                    |
-| `/stats`                   | Statistics dashboard                                                                                                                 |
-| `/notes`                   | Event notes list                                                                                                                     |
-| `/themes`                  | Themes with their day counts; rename, merge and delete                                                                               |
-| `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), Emperor/Star placement, excerpt toggle, export/restore |
+| Route                      | Page                                                                                                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                        | Today                                                                                                                                                                                                                                      |
+| `/days/{date}`             | Day page (reading, jumpers, clarifiers, notes, evening section)                                                                                                                                                                            |
+| `/days/{date}/edit`        | Edit a day (until locked)                                                                                                                                                                                                                  |
+| `/calendar/{year}/{month}` | Calendar (grid or list)                                                                                                                                                                                                                    |
+| `/cards`                   | Card index (78 cards)                                                                                                                                                                                                                      |
+| `/cards/{card:slug}`       | Card page with appearance history                                                                                                                                                                                                          |
+| `/spreads`                 | Celtic Cross spreads, newest first; `POST` starts one on today's card                                                                                                                                                                      |
+| `/spreads/{spread}`        | A Celtic Cross: the layout filled one position at a time (`PUT …/positions/{position}`), then the interpretation, rings-true answers (`PATCH …/positions/{position}/answer`) and the paragraph (`PATCH …/reflection`); `DELETE` removes it |
+| `/stats`                   | Statistics dashboard                                                                                                                                                                                                                       |
+| `/notes`                   | Event notes list                                                                                                                                                                                                                           |
+| `/themes`                  | Themes with their day counts; rename, merge and delete                                                                                                                                                                                     |
+| `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), Emperor/Star placement, excerpt toggle, export/restore                                                                                                       |
 
 ---
 
@@ -351,11 +396,11 @@ Every analysis can show the selected period beside the previous one (this season
 
 ## 10. Non-Functional Requirements
 
-- Each member's days, readings, jumpers, clarifiers, themes, card notes, preferences and scans belong to them alone, and no page, count, export or restore uses another member's. Every query on personal data is limited to the signed-in member, and fails rather than returning everyone's records when no member is selected; code that spans members opts out explicitly. Sign-up is not open yet: the seeded owner is the administrator.
+- Each member's days, readings, jumpers, clarifiers, themes, card notes, preferences, scans and spreads belong to them alone, and no page, count, export or restore uses another member's. Every query on personal data is limited to the signed-in member, and fails rather than returning everyone's records when no member is selected; code that spans members opts out explicitly. Sign-up is not open yet: the seeded owner is the administrator.
 - Data is private. No analytics or third-party trackers.
 - HTTPS for the web deployment.
 - On-demand export and restore from the settings page. There is no nightly backup: backing up the server is left to the host.
-- Free text is encrypted at rest with the app key: event notes, outcomes, questions, interpretation notes, card notes, theme names and the date of birth. Card choices, dates and resonance stay unencrypted, so statistics still run in the database. Calendar search and the theme filter work over the decrypted text, and theme names are found by a keyed hash. Losing the app key makes the encrypted text unreadable, so it is kept apart from any copy of the database.
+- Free text is encrypted at rest with the app key: event notes, outcomes, questions, interpretation notes, card notes, theme names, the date of birth, and each spread's question, reflection and interpretation. Card choices, dates, resonance and rings-true answers stay unencrypted, so statistics still run in the database. Calendar search and the theme filter work over the decrypted text, and theme names are found by a keyed hash. Losing the app key makes the encrypted text unreadable, so it is kept apart from any copy of the database.
 - Accessibility: card images have alt text with the card name, charts have a table alternative, text meets contrast requirements in all three themes, and touch targets are at least 44px.
 
 ---
@@ -402,7 +447,7 @@ Each phase follows the build order above.
 
 ## 12. Future Ideas
 
-- Multi-card spreads (three-card, Celtic Cross) with named positions.
+- Other multi-card spreads, such as three-card, with named positions (the Celtic Cross is in 4.11).
 - Moon phase and astrological transit overlay on the day view.
 - "Journaled?" tracking per day.
 - Year-in-review summary page.

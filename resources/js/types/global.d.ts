@@ -16,6 +16,10 @@ declare module 'vite/client' {
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
+        flashDataType: {
+            /** A one-time notice, such as the reminder to log today's card before laying a spread. */
+            notice?: string;
+        };
         sharedPageProps: {
             name: string;
             auth: Auth;

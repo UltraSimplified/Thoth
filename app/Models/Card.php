@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $slug
  * @property string $name
  * @property string|null $title
+ * @property string|null $essence A drafted meaning in one or two lines, used in a spread's interpretation when the member has no note on the card
  * @property string $arcana
  * @property Suit|null $suit
  * @property string|null $rank
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $tree_path
  * @property string $thothreadings_url
  */
-#[Fillable(['slug', 'name', 'title', 'arcana', 'suit', 'rank', 'number', 'element', 'sub_element', 'hebrew_letter', 'planet', 'sign', 'decan', 'zodiac_span_from', 'zodiac_span_to', 'quadrant', 'sephira', 'tree_path', 'thothreadings_url'])]
+#[Fillable(['slug', 'name', 'title', 'essence', 'arcana', 'suit', 'rank', 'number', 'element', 'sub_element', 'hebrew_letter', 'planet', 'sign', 'decan', 'zodiac_span_from', 'zodiac_span_to', 'quadrant', 'sephira', 'tree_path', 'thothreadings_url'])]
 class Card extends Model
 {
     /** @use HasFactory<CardFactory> */

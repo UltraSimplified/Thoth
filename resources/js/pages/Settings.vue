@@ -257,8 +257,8 @@ function submitRestore(): void {
                 </h2>
                 <p class="text-sm text-muted">
                     The backup holds every day, reading, jumper, clarifier,
-                    theme and card note. Restoring replaces the days it names
-                    and leaves other days alone.
+                    theme, card note and Celtic Cross spread. Restoring replaces
+                    the days and spreads it names and leaves the rest alone.
                 </p>
 
                 <ul class="flex flex-wrap gap-2">

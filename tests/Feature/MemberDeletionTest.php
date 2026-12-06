@@ -5,6 +5,7 @@ use App\Models\Day;
 use App\Models\Reading;
 use App\Models\ReadingCard;
 use App\Models\Setting;
+use App\Models\Spread;
 use App\Models\Theme;
 use App\Models\User;
 use App\Models\UserCard;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Everything one member can own: a day on 12 October with a reading, a jumper and a clarifier, a theme on it,
- * a setting, a card note and a scan of The Aeon.
+ * a setting, a card note, a scan of The Aeon, and a Celtic Cross laid on it.
  */
 function memberWithEverything(User $member): void
 {
@@ -28,6 +29,7 @@ function memberWithEverything(User $member): void
     $day->themes()->attach(Theme::factory()->for($member)->create(['name' => 'money']));
     Setting::factory()->for($member)->create(['key' => 'birth_date', 'value' => '1970-10-28']);
     UserCard::factory()->for($member)->for($card('the-aeon'))->scanned()->create();
+    Spread::factory()->for($member)->complete()->create(['significator_card_id' => $card('the-aeon')->id]);
     Storage::disk('scans')->put("{$member->id}/the-aeon.webp", 'scan');
     Storage::disk('scans')->put("{$member->id}/thumbs/the-aeon.webp", 'thumbnail');
 }
@@ -41,7 +43,7 @@ function rowsOwnedBy(User $member): array
 {
     $counts = [];
 
-    foreach (['days', 'readings', 'reading_cards', 'themes', 'settings', 'user_cards'] as $table) {
+    foreach (['days', 'readings', 'reading_cards', 'themes', 'settings', 'user_cards', 'spreads', 'spread_cards'] as $table) {
         $counts[$table] = DB::table($table)->where('user_id', $member->id)->count();
     }
 
@@ -59,7 +61,7 @@ it('removes everything a deleted member owned and nothing anyone else did', func
     $bob = User::factory()->create(['name' => 'Bob']);
     memberWithEverything($alice);
     memberWithEverything($bob);
-    $everything = ['days' => 1, 'readings' => 1, 'reading_cards' => 2, 'themes' => 1, 'settings' => 1, 'user_cards' => 1, 'day_theme' => 1];
+    $everything = ['days' => 1, 'readings' => 1, 'reading_cards' => 2, 'themes' => 1, 'settings' => 1, 'user_cards' => 1, 'spreads' => 1, 'spread_cards' => 10, 'day_theme' => 1];
 
     expect(rowsOwnedBy($bob))->toBe($everything);
     $bobsDayId = DB::table('days')->where('user_id', $bob->id)->value('id');

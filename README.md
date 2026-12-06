@@ -21,6 +21,7 @@ It is a single-user web app built with Laravel and Vue through Inertia. An Andro
 - **Cards.** All 78 cards with their Thoth attributions: Hebrew letter, planet, sign and decan, zodiac domain or quadrant, and Qabalistic world. Each card has your own note, a link to its reading on thothreadings.com, and every day it has appeared. A small disc counts how often you have drawn it in the role it is shown in.
 - **Tree of Life.** Every card in its sephira or on its path, with jumpers and clarifiers shown faintly and your birth cards outlined. A text key names each highlighted element with its Hebrew name, and the card page explains each sephira and path. Choose Crowley's or the Golden Dawn's placement of The Emperor and The Star.
 - **Birth cards.** From your date of birth: the birth Atu triad, the decan card, the Sun-sign Atu and the court card, marked wherever they appear.
+- **Celtic Cross.** Now and then, lay a guided Celtic Cross for the day on top of the day's own card, entering each card from your deck as its position lights up. The app interprets it inside itself, from each position's meaning for the day, your own card notes or a drafted meaning, elemental dignities between neighbouring cards and any unusual balance of Majors or suits. Then say which cards rang true and write a paragraph. Spreads never count towards the statistics or draw counts.
 - **Calendar.** A month grid with a small card on every day, and a list of days you can filter by date, suit, element, planet, sign, theme and resonance, or search. Hover a card to read the start of that day's interpretation notes.
 - **The sky today.** A card on Today shows the Moon's phase and its meaning, the Sun's and Moon's signs, the next full and new moons, and the Thoth cards the Sun's place calls up.
 - **Statistics.** Analyse any season, year, custom range or all time, with an option to include clarifiers and to compare against the period before. Each analysis sets your counts against what a random draw from the deck would give and says, in plain English, whether the difference is beyond chance. The first analysis, suits and the Major Arcana month by month, is in place.
@@ -91,12 +92,12 @@ Without `--member`, the scans go to the administrator. Name each scan by its car
 
 ## The app key and backups
 
-Event notes, outcomes, questions, interpretation notes, card notes, theme names and dates of birth are encrypted in the database with the app key, `APP_KEY` in `.env`. Someone with the database file but not the key cannot read them, and if the key is lost, nobody can. So:
+Event notes, outcomes, questions, interpretation notes, card notes, theme names, dates of birth, and each Celtic Cross spread's question, paragraph and interpretation are encrypted in the database with the app key, `APP_KEY` in `.env`. Someone with the database file but not the key cannot read them, and if the key is lost, nobody can. So:
 
 - Keep a copy of `APP_KEY` apart from any copy of the database, for example in a password manager.
 - If the key ever has to change, put the old one in `APP_PREVIOUS_KEYS`, so existing notes still decrypt.
 
-Thoth does not back itself up. Each member can download their own JSON backup from Settings and restore it there. A backup of the whole site is the server's job, and needs two things: the database file and the scans folder (`storage/app/private/scans`, or wherever `SCANS_ROOT` points). If deploys go into release folders, as with Forge, Ploi or Envoyer, keep the database file in shared storage by pointing `DB_DATABASE` at it, or each deploy starts with an empty database.
+Thoth does not back itself up. Each member can download their own JSON backup from Settings and restore it there. The backup holds their days, readings, themes, card notes and Celtic Cross spreads; a spread's interpretation is rebuilt on restore. Backups made before spreads existed still restore. A backup of the whole site is the server's job, and needs two things: the database file and the scans folder (`storage/app/private/scans`, or wherever `SCANS_ROOT` points). If deploys go into release folders, as with Forge, Ploi or Envoyer, keep the database file in shared storage by pointing `DB_DATABASE` at it, or each deploy starts with an empty database.
 
 ## Checks
 

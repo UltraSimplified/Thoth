@@ -4,17 +4,23 @@ namespace App\Services;
 
 use App\Models\Day;
 use App\Models\ReadingCard;
+use App\Models\Spread;
+use App\Models\SpreadCard;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Builds the signed-in member's backup and their two CSV exports (spec 4.10): days with their readings,
- * jumpers, clarifiers and themes, and card notes, all in readable form. Card slugs identify cards, so a backup
- * restores onto any copy of the same deck, for any member.
+ * jumpers, clarifiers and themes, card notes, and Celtic Cross spreads, all in readable form. Card slugs identify
+ * cards, so a backup restores onto any copy of the same deck, for any member. A spread's interpretation is left
+ * out: restoring rebuilds it.
  */
 final class BackupExporter
 {
-    public const VERSION = 1;
+    /**
+     * Version 2 added `spreads`. RestoreBackupRequest still accepts version 1 files, which have none.
+     */
+    public const VERSION = 2;
 
     public function __construct(
         private readonly MemberDeck $deck,
@@ -42,6 +48,7 @@ final class BackupExporter
                 fn (array $entry): array => ['card' => $entry['card']->slug, 'note' => $entry['note']],
                 $this->deck->notes(),
             ),
+            'spreads' => $this->spreads()->map(fn (Spread $spread): array => $this->spreadToArray($spread))->values()->all(),
         ];
     }
 
@@ -117,6 +124,36 @@ final class BackupExporter
                 'jumpers' => $reading->jumpers->map(fn (ReadingCard $entry): string => $entry->card->slug)->values()->all(),
                 'clarifiers' => $reading->clarifiers->map(fn (ReadingCard $entry): string => $entry->card->slug)->values()->all(),
             ],
+        ];
+    }
+
+    /**
+     * @return Collection<int, Spread>
+     */
+    private function spreads(): Collection
+    {
+        return Spread::query()
+            ->with(['significator', 'cards.card'])
+            ->orderBy('started_at')
+            ->get();
+    }
+
+    /**
+     * @return array{date: string, started_at: string, significator: string, question: ?string, reflection: ?string, cards: list<array{position: int, card: string, rings_true: ?bool}>}
+     */
+    private function spreadToArray(Spread $spread): array
+    {
+        return [
+            'date' => $spread->date->toDateString(),
+            'started_at' => $spread->started_at->toIso8601String(),
+            'significator' => $spread->significator->slug,
+            'question' => $spread->question,
+            'reflection' => $spread->reflection,
+            'cards' => array_values($spread->cards->map(fn (SpreadCard $placed): array => [
+                'position' => $placed->position->value,
+                'card' => $placed->card->slug,
+                'rings_true' => $placed->rings_true,
+            ])->all()),
         ];
     }
 

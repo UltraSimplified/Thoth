@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\CelticCrossPosition;
 use App\Services\BackupExporter;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -29,6 +31,11 @@ class RestoreBackupRequest extends FormRequest
     }
 
     /**
+     * The backup versions this build restores: version 1, from before spreads, and the current one.
+     */
+    public const RESTORABLE_VERSIONS = [1, BackupExporter::VERSION];
+
+    /**
      * The uploaded backup, decoded and checked, with every optional key filled in.
      *
      * @return array<string, mixed>
@@ -44,7 +51,7 @@ class RestoreBackupRequest extends FormRequest
         }
 
         $validated = Validator::make($decoded, [
-            'version' => ['required', Rule::in([BackupExporter::VERSION])],
+            'version' => ['required', Rule::in(self::RESTORABLE_VERSIONS)],
             'days' => ['present', 'array'],
             'days.*.date' => ['required', 'date_format:Y-m-d'],
             'days.*.event_note' => ['nullable', 'string', 'max:255'],
@@ -63,6 +70,17 @@ class RestoreBackupRequest extends FormRequest
             'card_notes' => ['nullable', 'array'],
             'card_notes.*.card' => ['required', 'string'],
             'card_notes.*.note' => ['nullable', 'string', 'max:5000'],
+            'spreads' => ['nullable', 'array'],
+            'spreads.*' => ['array', $this->eachCardOnce(...)],
+            'spreads.*.date' => ['required', 'date_format:Y-m-d'],
+            'spreads.*.started_at' => ['required', 'date_format:'.DATE_ATOM],
+            'spreads.*.significator' => ['required', 'string'],
+            'spreads.*.question' => ['nullable', 'string', 'max:255'],
+            'spreads.*.reflection' => ['nullable', 'string', 'max:5000'],
+            'spreads.*.cards' => ['present', 'array', 'max:'.count(CelticCrossPosition::cases())],
+            'spreads.*.cards.*.position' => ['required', 'integer', Rule::enum(CelticCrossPosition::class)],
+            'spreads.*.cards.*.card' => ['required', 'string'],
+            'spreads.*.cards.*.rings_true' => ['nullable', 'boolean'],
         ])->validate();
 
         return [
@@ -84,6 +102,45 @@ class RestoreBackupRequest extends FormRequest
                 'card' => $note['card'],
                 'note' => $note['note'] ?? null,
             ], $validated['card_notes'] ?? []),
+            'spreads' => array_map(fn (array $spread): array => [
+                'date' => $spread['date'],
+                'started_at' => $spread['started_at'],
+                'significator' => $spread['significator'],
+                'question' => $spread['question'] ?? null,
+                'reflection' => $spread['reflection'] ?? null,
+                'cards' => array_map(fn (array $placed): array => [
+                    'position' => (int) $placed['position'],
+                    'card' => $placed['card'],
+                    'rings_true' => isset($placed['rings_true']) ? (bool) $placed['rings_true'] : null,
+                ], $spread['cards']),
+            ], $validated['spreads'] ?? []),
         ];
+    }
+
+    /**
+     * A spread holds each position and each card at most once, and never the card it is laid on. Laravel's
+     * `distinct` rule would compare cards across every spread in the file, so the check is made per spread.
+     */
+    private function eachCardOnce(string $attribute, mixed $spread, Closure $fail): void
+    {
+        if (! is_array($spread) || ! is_array($spread['cards'] ?? null)) {
+            return;
+        }
+
+        $cards = array_filter($spread['cards'], is_array(...));
+        $positions = array_filter(array_column($cards, 'position'), is_scalar(...));
+        $slugs = array_filter(array_column($cards, 'card'), is_string(...));
+
+        if (count($positions) !== count(array_unique($positions))) {
+            $fail('A spread in this backup fills the same position twice.');
+        }
+
+        if (count($slugs) !== count(array_unique($slugs))) {
+            $fail('A spread in this backup holds the same card twice.');
+        }
+
+        if (in_array($spread['significator'] ?? null, $slugs, true)) {
+            $fail('A spread in this backup holds the card it is laid on.');
+        }
     }
 }

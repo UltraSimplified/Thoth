@@ -73,6 +73,15 @@ it('gives every card its own thothreadings page', function () {
         ->and($urls->every(fn (string $url): bool => str_starts_with($url, 'https://thothreadings.com/blog/')))->toBeTrue();
 });
 
+it('gives every card a drafted meaning of one or two lines', function () {
+    $essences = Card::pluck('essence', 'slug');
+
+    expect($essences)->toHaveCount(78)
+        ->and($essences->filter(fn (?string $essence): bool => $essence === null || trim($essence) === '')->keys()->all())->toBe([])
+        ->and($essences->every(fn (string $essence): bool => mb_strlen($essence) <= 255))->toBeTrue()
+        ->and($essences->unique())->toHaveCount(78);
+});
+
 it('keeps members\' card notes when run again', function () {
     $this->actingAs(User::factory()->create());
     app(MemberDeck::class)->saveNote(Card::where('slug', 'the-aeon')->sole(), 'Renewal, not an ending.');

@@ -1,14 +1,19 @@
 <?php
 
+use App\CelticCrossPosition;
 use App\Models\Card;
 use App\Models\Day;
 use App\Models\ReadingCard;
+use App\Models\Spread;
+use App\Models\SpreadCard;
 use App\Models\Theme;
 use App\Models\User;
 use App\Models\UserCard;
 use App\Services\MemberDeck;
+use App\Services\SpreadWriter;
 use Database\Seeders\DeckSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
     $this->seed(DeckSeeder::class);
@@ -46,6 +51,54 @@ function recordedDay(): Day
     return $day;
 }
 
+/**
+ * The cards of the backed-up spread, by position.
+ */
+const BACKED_UP_SPREAD_CARDS = [
+    1 => 'the-sun',
+    2 => 'five-of-swords',
+    3 => 'the-star',
+    4 => 'ten-of-disks',
+    5 => 'three-of-cups',
+    6 => 'seven-of-wands',
+    7 => 'queen-of-cups',
+    8 => 'two-of-disks',
+    9 => 'the-moon',
+    10 => 'ace-of-cups',
+];
+
+/**
+ * A finished Celtic Cross on a summer morning, laid on the Tower, with two answers and a paragraph.
+ */
+function recordedSpread(): Spread
+{
+    $spread = Spread::create([
+        'date' => '2026-06-05',
+        'started_at' => '2026-06-05 08:30:00',
+        'significator_card_id' => Card::where('slug', 'the-tower')->sole()->id,
+        'question' => 'What shifts at work?',
+    ]);
+    $writer = app(SpreadWriter::class);
+
+    foreach (BACKED_UP_SPREAD_CARDS as $position => $slug) {
+        $writer->place($spread, CelticCrossPosition::from($position), Card::where('slug', $slug)->sole());
+    }
+
+    $writer->answer($spread, CelticCrossPosition::Heart, true);
+    $writer->answer($spread, CelticCrossPosition::Crossing, false);
+    $writer->reflect($spread, 'The crossing card was the meeting.');
+
+    return $spread->refresh();
+}
+
+/**
+ * Restore a backup's JSON text as the signed-in member.
+ */
+function restoreBackup(string $json): TestResponse
+{
+    return test()->post(route('restore.store'), ['backup' => UploadedFile::fake()->createWithContent('backup.json', $json)]);
+}
+
 it('exports days, readings, jumpers, clarifiers, themes and card notes as JSON', function () {
     recordedDay();
 
@@ -55,7 +108,7 @@ it('exports days, readings, jumpers, clarifiers, themes and card notes as JSON',
         ->assertHeader('Content-Disposition')
         ->json();
 
-    expect($json['version'])->toBe(1)
+    expect($json['version'])->toBe(2)
         ->and($json['days'])->toHaveCount(1)
         ->and($json['days'][0])->toMatchArray([
             'date' => '2026-02-05',
@@ -70,7 +123,31 @@ it('exports days, readings, jumpers, clarifiers, themes and card notes as JSON',
                 'clarifiers' => [],
             ],
         ])
-        ->and($json['card_notes'])->toBe([['card' => 'the-aeon', 'note' => 'Renewal']]);
+        ->and($json['card_notes'])->toBe([['card' => 'the-aeon', 'note' => 'Renewal']])
+        ->and($json['spreads'])->toBe([]);
+});
+
+it('exports each spread with its cards, answers and paragraph, and leaves the interpretation out', function () {
+    recordedSpread();
+
+    $json = $this->get(route('export.json'))->assertOk()->json();
+
+    expect($json['spreads'])->toBe([[
+        'date' => '2026-06-05',
+        'started_at' => '2026-06-05T08:30:00+01:00',
+        'significator' => 'the-tower',
+        'question' => 'What shifts at work?',
+        'reflection' => 'The crossing card was the meeting.',
+        'cards' => array_map(fn (int $position, string $slug): array => [
+            'position' => $position,
+            'card' => $slug,
+            'rings_true' => match ($position) {
+                1 => true,
+                2 => false,
+                default => null,
+            },
+        ], array_keys(BACKED_UP_SPREAD_CARDS), BACKED_UP_SPREAD_CARDS),
+    ]]);
 });
 
 it('exports days as CSV with one row per day', function () {
@@ -131,6 +208,113 @@ it('restores over an existing day with the same date', function () {
     expect(Day::where('date', '2026-02-05')->count())->toBe(1)
         ->and(Day::where('date', '2026-02-05')->sole()->event_note)->toBe('Post late');
 });
+
+it('restores a spread with its cards, answers and paragraph, and rebuilds its interpretation', function () {
+    $original = recordedSpread();
+    $backup = $this->get(route('export.json'))->getContent();
+    app(SpreadWriter::class)->delete($original);
+
+    restoreBackup($backup)
+        ->assertRedirect(route('settings'))
+        ->assertSessionHas('status', 'Restored 0 days, 0 card notes and 1 spreads.');
+
+    $restored = Spread::query()->with(['significator', 'cards.card'])->sole();
+
+    expect($restored->date->toDateString())->toBe('2026-06-05')
+        ->and($restored->started_at->toIso8601String())->toBe('2026-06-05T08:30:00+01:00')
+        ->and($restored->significator->slug)->toBe('the-tower')
+        ->and($restored->question)->toBe('What shifts at work?')
+        ->and($restored->reflection)->toBe('The crossing card was the meeting.')
+        ->and($restored->isComplete())->toBeTrue()
+        ->and($restored->cards->mapWithKeys(fn (SpreadCard $placed): array => [$placed->position->value => $placed->card->slug])->all())
+        ->toBe(BACKED_UP_SPREAD_CARDS)
+        ->and($restored->cards->pluck('rings_true')->all())->toBe([true, false, null, null, null, null, null, null, null, null])
+        ->and($restored->interpretation)->not->toBeNull()->toBe($original->interpretation);
+});
+
+it('restores over a spread started at the same time, so restoring twice leaves one copy', function () {
+    $spread = recordedSpread();
+    $backup = $this->get(route('export.json'))->getContent();
+    app(SpreadWriter::class)->reflect($spread, 'Changed since');
+
+    restoreBackup($backup)->assertRedirect(route('settings'));
+    restoreBackup($backup)->assertRedirect(route('settings'));
+
+    expect(Spread::count())->toBe(1)
+        ->and(SpreadCard::count())->toBe(10)
+        ->and(Spread::sole()->reflection)->toBe('The crossing card was the meeting.');
+});
+
+it('restores a backup from before spreads, leaving the member\'s spreads as they are', function () {
+    $spread = recordedSpread();
+    $backup = json_encode([
+        'version' => 1,
+        'days' => [[
+            'date' => '2026-02-05',
+            'event_note' => 'Post late',
+            'reading' => ['card' => 'the-sun', 'jumpers' => [], 'clarifiers' => []],
+            'themes' => [],
+        ]],
+        'card_notes' => [['card' => 'the-aeon', 'note' => 'Renewal']],
+    ]);
+
+    restoreBackup($backup)
+        ->assertRedirect(route('settings'))
+        ->assertSessionHas('status', 'Restored 1 days and 1 card notes.');
+
+    expect(Day::where('date', '2026-02-05')->sole()->reading->card->slug)->toBe('the-sun')
+        ->and(Spread::sole()->id)->toBe($spread->id)
+        ->and(Spread::sole()->reflection)->toBe('The crossing card was the meeting.')
+        ->and(Spread::sole()->interpretation)->toBe($spread->interpretation)
+        ->and(SpreadCard::count())->toBe(10);
+});
+
+it('refuses a spread with cards it cannot hold, and writes nothing', function (array $cards, array $errors) {
+    $backup = json_encode([
+        'version' => 2,
+        'days' => [[
+            'date' => '2026-02-05',
+            'event_note' => 'Post late',
+            'reading' => null,
+            'themes' => [],
+        ]],
+        'card_notes' => [],
+        'spreads' => [[
+            'date' => '2026-06-05',
+            'started_at' => '2026-06-05T08:30:00+01:00',
+            'significator' => 'the-tower',
+            'question' => null,
+            'reflection' => null,
+            'cards' => $cards,
+        ]],
+    ]);
+
+    restoreBackup($backup)->assertSessionHasErrors($errors);
+
+    expect(Spread::count())->toBe(0)
+        ->and(Day::count())->toBe(0);
+})->with([
+    'the same card twice' => [
+        [['position' => 1, 'card' => 'the-sun', 'rings_true' => null], ['position' => 2, 'card' => 'the-sun', 'rings_true' => null]],
+        ['spreads.0' => 'A spread in this backup holds the same card twice.'],
+    ],
+    'the same position twice' => [
+        [['position' => 1, 'card' => 'the-sun', 'rings_true' => null], ['position' => 1, 'card' => 'the-moon', 'rings_true' => null]],
+        ['spreads.0' => 'A spread in this backup fills the same position twice.'],
+    ],
+    'the card it is laid on' => [
+        [['position' => 1, 'card' => 'the-tower', 'rings_true' => null]],
+        ['spreads.0' => 'A spread in this backup holds the card it is laid on.'],
+    ],
+    'a position past ten' => [
+        [['position' => 11, 'card' => 'the-sun', 'rings_true' => null]],
+        ['spreads.0.cards.0.position'],
+    ],
+    'a card this deck does not have' => [
+        [['position' => 1, 'card' => 'the-ghost', 'rings_true' => null]],
+        ['backup'],
+    ],
+]);
 
 it('refuses a backup that names a card this deck does not have, and writes nothing', function () {
     $backup = json_encode([

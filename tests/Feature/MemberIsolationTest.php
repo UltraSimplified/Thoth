@@ -3,6 +3,8 @@
 use App\Models\Card;
 use App\Models\Day;
 use App\Models\Scopes\MemberScope;
+use App\Models\Spread;
+use App\Models\SpreadCard;
 use App\Models\User;
 use App\Models\UserCard;
 use App\Services\DayWriter;
@@ -200,4 +202,53 @@ it('exports only the member\'s own data', function () {
         ->and(array_column($bob['days'], 'date'))->toBe(['2026-09-01', '2026-10-12'])
         ->and(json_encode($alice))->not->toContain('Bob')
         ->and(json_encode($bob))->not->toContain('Alice');
+});
+
+it('exports only the member\'s own spreads, with their questions and paragraphs readable', function () {
+    Spread::factory()->for($this->alice)->complete()->create([
+        'significator_card_id' => $this->aeon->id,
+        'question' => "Alice's spread",
+        'reflection' => 'Alice looked back',
+    ]);
+    Spread::factory()->for($this->bob)->complete()->create([
+        'significator_card_id' => $this->aeon->id,
+        'question' => "Bob's spread",
+        'reflection' => 'Bob looked back',
+    ]);
+
+    $spreads = $this->actingAs($this->alice)->get(route('export.json'))->json('spreads');
+
+    expect($spreads)->toHaveCount(1)
+        ->and($spreads[0]['question'])->toBe("Alice's spread")
+        ->and($spreads[0]['reflection'])->toBe('Alice looked back')
+        ->and($spreads[0]['cards'])->toHaveCount(10)
+        ->and(json_encode($spreads))->not->toContain('Bob');
+});
+
+it('keeps each member\'s spreads to themselves', function () {
+    $spread = Spread::factory()->for($this->alice)->complete()->create([
+        'significator_card_id' => $this->aeon->id,
+        'question' => "Alice's spread",
+    ]);
+    $sixOfCups = Card::where('slug', 'six-of-cups')->sole();
+    $firstCardId = SpreadCard::query()->withoutGlobalScope(MemberScope::class)
+        ->where('spread_id', $spread->id)->where('position', 1)->value('card_id');
+
+    expect(propsAs($this->bob, route('spreads'))['spreads'])->toBe([])
+        ->and(propsAs($this->alice, route('spreads'))['spreads'])->toHaveCount(1)
+        ->and(propsAs($this->alice, route('spreads'))['spreads'][0]['question'])->toBe("Alice's spread");
+
+    $this->actingAs($this->bob);
+    $this->get(route('spreads.show', $spread))->assertNotFound();
+    $this->put(route('spreads.positions.update', [$spread, 1]), ['card_id' => $sixOfCups->id])->assertNotFound();
+    $this->patch(route('spreads.positions.answer', [$spread, 1]), ['rings_true' => false])->assertNotFound();
+    $this->patch(route('spreads.reflection.update', $spread), ['reflection' => 'Bob was here'])->assertNotFound();
+    $this->delete(route('spreads.destroy', $spread))->assertNotFound();
+
+    $this->actingAs($this->alice);
+    $kept = Spread::query()->with('cards')->findOrFail($spread->id);
+    expect($kept->reflection)->toBeNull()
+        ->and($kept->cards)->toHaveCount(10)
+        ->and($kept->cards->whereNotNull('rings_true'))->toHaveCount(0)
+        ->and($kept->cards->first()->card_id)->toBe($firstCardId);
 });

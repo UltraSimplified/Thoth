@@ -7,6 +7,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\RestoreController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SpreadController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TodayController;
@@ -48,6 +49,18 @@ Route::middleware('auth')->group(function () {
     Route::patch('/themes/{theme}', [ThemeController::class, 'update'])->name('themes.update');
     Route::post('/themes/{theme}/merge', [ThemeController::class, 'merge'])->name('themes.merge');
     Route::delete('/themes/{theme}', [ThemeController::class, 'destroy'])->name('themes.destroy');
+
+    Route::get('/spreads', [SpreadController::class, 'index'])->name('spreads');
+    Route::post('/spreads', [SpreadController::class, 'store'])->name('spreads.store');
+    Route::get('/spreads/{spread}', [SpreadController::class, 'show'])->name('spreads.show');
+    Route::put('/spreads/{spread}/positions/{position}', [SpreadController::class, 'place'])
+        ->name('spreads.positions.update')
+        ->whereNumber('position');
+    Route::patch('/spreads/{spread}/positions/{position}/answer', [SpreadController::class, 'answer'])
+        ->name('spreads.positions.answer')
+        ->whereNumber('position');
+    Route::patch('/spreads/{spread}/reflection', [SpreadController::class, 'reflect'])->name('spreads.reflection.update');
+    Route::delete('/spreads/{spread}', [SpreadController::class, 'destroy'])->name('spreads.destroy');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');

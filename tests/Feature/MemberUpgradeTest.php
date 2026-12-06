@@ -13,11 +13,14 @@ use Database\Seeders\DeckSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Finder\SplFileInfo;
 
 /*
- * These tests roll the three multi-member migrations back, build data in the single-user shape and migrate again.
+ * These tests roll the three multi-member migrations back, with every migration after them, build data in the
+ * single-user shape and migrate again. The deck is seeded first, so the seeder always writes the current schema.
  * They leave RefreshDatabase's transaction first: SQLite rebuilds a table to change it, with foreign keys switched
  * off, and that switch is ignored inside a transaction. Run inside one, dropping the old days table would cascade
  * and delete its readings. The real upgrade runs no wrapping transaction. Leaving it here makes the next test
@@ -27,9 +30,20 @@ beforeEach(function () {
     DB::rollBack();
     Storage::fake('public');
     Storage::fake('scans');
-    Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true]);
     $this->seed(DeckSeeder::class);
+    Artisan::call('migrate:rollback', ['--step' => migrationsSinceMembers(), '--force' => true]);
 });
+
+/**
+ * How many migrations to roll back to reach the single-user schema: the three multi-member migrations and every
+ * migration after them.
+ */
+function migrationsSinceMembers(): int
+{
+    return collect(File::files(database_path('migrations')))
+        ->filter(fn (SplFileInfo $file): bool => $file->getFilename() >= '2026_11_21_165430_add_member_columns.php')
+        ->count();
+}
 
 /**
  * The single-user install: one account, a day with a reading, a jumper, a clarifier and a theme, a note-only

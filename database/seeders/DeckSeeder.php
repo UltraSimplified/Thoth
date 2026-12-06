@@ -11,7 +11,7 @@ class DeckSeeder extends Seeder
     /**
      * Seed the 78 cards of the Thoth deck from database/seeders/data/deck.json.
      *
-     * Re-running updates the attributions in place by slug. Personal notes are left untouched.
+     * Re-running updates the attributions and drafted meanings in place by slug. Personal notes are left untouched.
      */
     public function run(): void
     {
@@ -44,6 +44,7 @@ class DeckSeeder extends Seeder
         return [
             'name' => $card['name'],
             'title' => $card['title'],
+            'essence' => $card['essence'],
             'arcana' => $card['arcana'],
             'suit' => $card['suit'],
             'rank' => $card['rank'],

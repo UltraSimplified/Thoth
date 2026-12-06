@@ -5,6 +5,7 @@ import LockBadge from '@/components/LockBadge.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import EveningSection from '@/components/day/EveningSection.vue';
 import ReadingSummary from '@/components/day/ReadingSummary.vue';
+import DaySpreads from '@/components/spreads/DaySpreads.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { DayPageProps } from '@/types/deck';
 import { Head, Link } from '@inertiajs/vue3';
@@ -69,6 +70,8 @@ const canEdit = !props.locks.morning;
                     Record it
                 </Link>
             </EmptyStatePanel>
+
+            <DaySpreads :spreads="props.spreads" />
 
             <EveningSection
                 v-if="props.day"

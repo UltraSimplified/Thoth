@@ -1,3 +1,5 @@
+import type { DaySpread } from '@/types/spreads';
+
 export type Suit = 'wands' | 'cups' | 'swords' | 'disks';
 
 /** How often a card has been drawn, all time, in each role. */
@@ -90,6 +92,8 @@ export interface DayPageProps {
     };
     journalUrl: string;
     showJournalReminder: boolean;
+    /** The Celtic Cross spreads laid on the date, in the order they were started. */
+    spreads: DaySpread[];
 }
 
 export interface Appearance {

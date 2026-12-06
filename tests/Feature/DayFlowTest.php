@@ -4,6 +4,7 @@ use App\Models\Card;
 use App\Models\Day;
 use App\Models\Reading;
 use App\Models\ReadingCard;
+use App\Models\Spread;
 use App\Models\Theme;
 use App\Models\User;
 use App\ReadingCardKind;
@@ -306,5 +307,56 @@ it('lists the days a card appeared on, as main card or jumper or clarifier', fun
             ->has('appearances', 1)
             ->where('appearances.0.role', 'jumper')
             ->where('appearances.0.date', '2026-10-12')
+        );
+});
+
+it('lists the day\'s Celtic Cross spreads on Today, each opening its spread', function () {
+    $this->put(route('days.update', '2026-10-12'), [
+        'card_id' => card('five-of-wands')->id, 'event_note' => null, 'question' => null,
+        'interpretation_notes' => null, 'jumper_ids' => [], 'clarifier_ids' => [],
+    ])->assertRedirect();
+    $this->post(route('spreads.store'), ['question' => 'What does today ask of me?']);
+    Carbon::setTestNow(CarbonImmutable::parse('2026-10-12 13:15', 'Europe/London'));
+    $this->post(route('spreads.store'));
+    [$first, $second] = Spread::query()->orderBy('started_at')->get()->all();
+
+    $this->get(route('today'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Today')
+            ->has('spreads', 2)
+            ->where('spreads.0.url', route('spreads.show', $first))
+            ->where('spreads.0.startedAt', '09:00')
+            ->where('spreads.0.question', 'What does today ask of me?')
+            ->where('spreads.0.significatorName', 'Five of Wands')
+            ->where('spreads.0.complete', false)
+            ->where('spreads.1.url', route('spreads.show', $second))
+            ->where('spreads.1.question', null)
+        );
+});
+
+it('lists a spread on the page of the day it was laid, and on no other', function () {
+    Spread::factory()
+        ->startedAt(CarbonImmutable::parse('2026-10-09 20:00', 'Europe/London'))
+        ->complete()
+        ->create(['significator_card_id' => card('the-tower')->id]);
+
+    $this->get(route('days.show', '2026-10-09'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('DayShow')
+            ->has('spreads', 1)
+            ->where('spreads.0.significatorName', 'The Tower')
+            ->where('spreads.0.complete', true)
+        );
+    $this->get(route('days.show', '2026-10-10'))
+        ->assertInertia(fn (Assert $page) => $page->has('spreads', 0));
+});
+
+it('shows the note to log today\'s card first when a spread is started without one', function () {
+    $this->followingRedirects()
+        ->post(route('spreads.store'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Today')
+            ->where('day', null)
+            ->hasFlash('notice', "Log today's card first: a Celtic Cross is laid on it.")
         );
 });

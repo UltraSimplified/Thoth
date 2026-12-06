@@ -6,12 +6,19 @@ import ReadingSummary from '@/components/day/ReadingSummary.vue';
 import JournalReminder from '@/components/JournalReminder.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SkyCard from '@/components/sky/SkyCard.vue';
+import DaySpreads from '@/components/spreads/DaySpreads.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { DayPageProps } from '@/types/deck';
 import type { SkyData } from '@/types/sky';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 const props = defineProps<DayPageProps & { sky: SkyData }>();
+
+const page = usePage();
+
+/** A one-time notice, such as the reminder to log today's card before laying a spread. */
+const notice = computed(() => page.flash.notice ?? null);
 </script>
 
 <template>
@@ -47,7 +54,14 @@ const props = defineProps<DayPageProps & { sky: SkyData }>();
                 />
             </section>
 
-            <section v-else aria-label="Log today's card">
+            <section v-else aria-label="Log today's card" class="space-y-4">
+                <p
+                    v-if="notice"
+                    role="status"
+                    class="rounded-md border border-accent/50 bg-surface px-4 py-3 text-sm text-ink"
+                >
+                    {{ notice }}
+                </p>
                 <MorningForm
                     :date="props.date"
                     :day="props.day"
@@ -55,6 +69,11 @@ const props = defineProps<DayPageProps & { sky: SkyData }>();
                     :disabled="props.locks.morning"
                 />
             </section>
+
+            <DaySpreads
+                :spreads="props.spreads"
+                :offer-new="Boolean(props.day?.reading)"
+            />
 
             <EveningSection
                 v-if="props.day"

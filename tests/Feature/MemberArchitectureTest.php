@@ -5,6 +5,8 @@ use App\Models\Day;
 use App\Models\Reading;
 use App\Models\ReadingCard;
 use App\Models\Setting;
+use App\Models\Spread;
+use App\Models\SpreadCard;
 use App\Models\Theme;
 use App\Models\UserCard;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 arch('personal models are limited to the signed-in member')
-    ->expect([Day::class, Reading::class, ReadingCard::class, Theme::class, Setting::class, UserCard::class])
+    ->expect([Day::class, Reading::class, ReadingCard::class, Theme::class, Setting::class, UserCard::class, Spread::class, SpreadCard::class])
     ->toUseTrait(BelongsToMember::class);
 
 it('limits every table that records an owner to the signed-in member', function () {

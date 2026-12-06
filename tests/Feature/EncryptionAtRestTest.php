@@ -2,6 +2,7 @@
 
 use App\Models\Card;
 use App\Models\Day;
+use App\Models\Spread;
 use App\Models\Theme;
 use App\Models\User;
 use App\Services\AppSettings;
@@ -60,6 +61,25 @@ it('stores card notes and theme names as ciphertext', function () {
 
     expect(app(MemberDeck::class)->note(Card::where('slug', 'the-aeon')->sole()))->toBe('Renewal, not an ending.')
         ->and(Theme::query()->find($theme->id)->name)->toBe('Money');
+});
+
+it('stores a spread\'s question, reflection and interpretation as ciphertext and reads them back exactly', function () {
+    $interpretation = ['lines' => [['position' => 1, 'meaning' => 'Clearing what no longer holds']], 'summary' => ['text' => 'A weighty day.']];
+    $spread = Spread::factory()->create([
+        'significator_card_id' => Card::where('slug', 'the-tower')->sole()->id,
+        'question' => 'What does today ask of me?',
+        'reflection' => "It asked for patience.\nI gave some — ✶",
+        'interpretation' => $interpretation,
+    ]);
+
+    expectEncrypted('spreads', $spread->id, 'question', 'What does today ask of me?');
+    expectEncrypted('spreads', $spread->id, 'reflection', "It asked for patience.\nI gave some — ✶");
+    expectEncrypted('spreads', $spread->id, 'interpretation', json_encode($interpretation));
+
+    $fresh = Spread::query()->find($spread->id);
+    expect($fresh->question)->toBe('What does today ask of me?')
+        ->and($fresh->reflection)->toBe("It asked for patience.\nI gave some — ✶")
+        ->and($fresh->interpretation)->toBe($interpretation);
 });
 
 it('stores the date of birth as ciphertext', function () {

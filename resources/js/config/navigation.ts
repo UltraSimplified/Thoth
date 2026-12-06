@@ -3,6 +3,7 @@ import {
     cards,
     notes,
     settings,
+    spreads,
     stats,
     themes,
     today,
@@ -10,6 +11,7 @@ import {
 import {
     BarChart3,
     Calendar as CalendarIcon,
+    Cross,
     LayoutGrid,
     NotebookPen,
     Settings as SettingsIcon,
@@ -18,7 +20,7 @@ import {
 } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
-export type NavGroupId = 'daily' | 'journal' | 'system';
+export type NavGroupId = 'daily' | 'readings' | 'journal' | 'system';
 
 export interface NavItem {
     label: string;
@@ -33,6 +35,7 @@ export interface NavItem {
 
 export const navGroups: { id: NavGroupId; label: string }[] = [
     { id: 'daily', label: 'Daily' },
+    { id: 'readings', label: 'Readings' },
     { id: 'journal', label: 'Journal' },
     { id: 'system', label: 'System' },
 ];
@@ -69,6 +72,14 @@ export const navigation: NavItem[] = [
         icon: LayoutGrid,
         group: 'daily',
         tabBar: true,
+    },
+    {
+        label: 'Celtic Cross',
+        component: 'Spreads',
+        href: spreads.url(),
+        icon: Cross,
+        group: 'readings',
+        tabBar: false,
     },
     {
         label: 'Notes',
