@@ -636,7 +636,7 @@ function resonanceLabel(resonated: boolean | null): string {
                             <li
                                 v-for="theme in row.themes"
                                 :key="theme"
-                                class="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-ink"
+                                class="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs text-ink"
                             >
                                 {{ theme }}
                             </li>

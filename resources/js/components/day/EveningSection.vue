@@ -164,7 +164,7 @@ function submit(): void {
                         <li
                             v-for="theme in form.themes"
                             :key="theme"
-                            class="inline-flex min-h-8 items-center gap-1 rounded-full bg-surface-2 py-1 pr-1 pl-3 text-sm text-ink"
+                            class="inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-surface-2 py-1 pr-1 pl-3 text-sm text-ink"
                         >
                             {{ theme }}
                             <button

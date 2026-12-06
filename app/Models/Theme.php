@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
  * @property int $user_id The member this record belongs to
  * @property string $name Encrypted at rest
  * @property string $name_hash Theme::nameHash() of the owner and name, for finding a theme by name
+ * @property-read string|null $days_max_date The latest date the theme was used, when loaded with withMax('days', 'date')
  */
 #[Fillable(['name'])]
 class Theme extends Model
