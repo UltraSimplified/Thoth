@@ -8,6 +8,7 @@ use App\Http\Controllers\NoteController;
 use App\Http\Controllers\RestoreController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatsController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,7 +44,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
 
     Route::get('/stats', [StatsController::class, 'show'])->name('stats');
-    Route::inertia('/themes', 'Themes')->name('themes');
+    Route::get('/themes', [ThemeController::class, 'index'])->name('themes');
+    Route::patch('/themes/{theme}', [ThemeController::class, 'update'])->name('themes.update');
+    Route::post('/themes/{theme}/merge', [ThemeController::class, 'merge'])->name('themes.merge');
+    Route::delete('/themes/{theme}', [ThemeController::class, 'destroy'])->name('themes.destroy');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');

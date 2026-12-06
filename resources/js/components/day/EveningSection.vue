@@ -19,6 +19,11 @@ const form = useForm({
 
 const newTheme = ref('');
 
+/** Whether there are changes, including a theme still in the box, that "Save evening" hasn't sent yet. */
+const hasUnsavedChanges = computed(
+    () => form.isDirty || newTheme.value.trim() !== '',
+);
+
 const suggestions = computed(() => {
     const typed = newTheme.value.trim().toLowerCase();
 
@@ -61,7 +66,13 @@ function onThemeKey(event: KeyboardEvent): void {
 }
 
 function submit(): void {
-    form.put(saveEvening.url(props.date), { preserveScroll: true });
+    // A theme typed but not yet added with Enter is still meant to be saved.
+    addTheme(newTheme.value);
+
+    form.put(saveEvening.url(props.date), {
+        preserveScroll: true,
+        onSuccess: () => form.defaults(),
+    });
 }
 </script>
 
@@ -200,12 +211,13 @@ function submit(): void {
                     >
                         Save evening
                     </button>
-                    <p
-                        v-if="form.recentlySuccessful"
-                        class="text-sm text-muted"
-                        aria-live="polite"
-                    >
-                        Saved.
+                    <p class="text-sm text-muted" aria-live="polite">
+                        <template v-if="hasUnsavedChanges">
+                            Not saved yet.
+                        </template>
+                        <template v-else-if="form.recentlySuccessful">
+                            Saved.
+                        </template>
                     </p>
                 </div>
             </fieldset>

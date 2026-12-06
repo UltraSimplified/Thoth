@@ -17,7 +17,7 @@ It is a single-user web app built with Laravel and Vue through Inertia. An Andro
 
 ## Features
 
-- **The daily log.** Log the main card with its jumpers and clarifiers, the question, an event to observe and interpretation notes. In the evening, add the outcome, whether it resonated and theme tags. The morning fields lock seven days after the date; the evening fields stay open.
+- **The daily log.** Log the main card with its jumpers and clarifiers, the question, an event to observe and interpretation notes. In the evening, add the outcome, whether it resonated and theme tags, which you can rename, merge or delete on the Themes page. The morning fields lock seven days after the date; the evening fields stay open.
 - **Cards.** All 78 cards with their Thoth attributions: Hebrew letter, planet, sign and decan, zodiac domain or quadrant, and Qabalistic world. Each card has your own note, a link to its reading on thothreadings.com, and every day it has appeared. A small disc counts how often you have drawn it in the role it is shown in.
 - **Tree of Life.** Every card in its sephira or on its path, with jumpers and clarifiers shown faintly and your birth cards outlined. A text key names each highlighted element with its Hebrew name, and the card page explains each sephira and path. Choose Crowley's or the Golden Dawn's placement of The Emperor and The Star.
 - **Birth cards.** From your date of birth: the birth Atu triad, the decan card, the Sun-sign Atu and the court card, marked wherever they appear.
@@ -120,7 +120,7 @@ GitHub Actions runs `composer ci:check` on every push to `main` and on every pul
 ## Roadmap
 
 1. **Core log.** Done.
-2. **Statistics.** The period engine, previous-period comparison and the chi-square verdict are done, with the first analysis. Next come the major, minor and court split, elements, ranks and card frequency, then time patterns, astrology, the Tree heat map and birth cards, then theme tools and the analyses that use tags, resonance and event notes, and finally jumpers.
+2. **Statistics.** The period engine, previous-period comparison and the chi-square verdict are done, with the first analysis. Next come the major, minor and court split, elements, ranks and card frequency, then time patterns, astrology, the Tree heat map and birth cards, then the analyses that use tags, resonance and event notes, and finally jumpers.
 3. **Mobile.** An Android build through NativePHP, syncing with the web app.
 4. **Refinements.** Optional short excerpts from thothreadings.com.
 

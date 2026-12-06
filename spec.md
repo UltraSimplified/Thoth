@@ -203,9 +203,10 @@ Built once logging works, since it completes the same day.
 - On Today and on every day's page:
     - How it played out (single line, optional)
     - Did it resonate? Yes / No (optional)
-    - Themes (multi-select tags with create-on-the-fly)
+    - Themes (multi-select tags with create-on-the-fly). A theme still typed in the box when the evening is saved is saved with it, so it is not lost for want of pressing Enter.
 - The outcome note, resonance answer and themes can be filled in or changed on any day, at any time. They are deliberately left off the morning form so they describe what happened rather than what was expected.
 - A "Notes" page lists every event note with its card, outcome and resonance.
+- A "Themes" page lists every theme with how many days carry it and the latest of them, links to those days in the calendar list, and lets a theme be renamed, merged into another or deleted. Renaming a theme to a name another theme already has merges the two.
 
 ### 4.8 Editing and locking
 
@@ -276,7 +277,7 @@ Astronomical seasons open on the local date of each equinox and solstice, found 
 
 **Attributions** (rely on the full astrological and Tree data): 9. **Astrology**: counts by planet, by zodiac sign and by decan, combining Majors, pips and courts according to their attributions. 10. **Tree of Life distribution**: a heat map of how often each sephira and path was lit, plus breakdowns by pillar (Mercy: Chokmah, Chesed, Netzach; Severity: Binah, Geburah, Hod; Middle: Kether, Tiphareth, Yesod, Malkuth) and by triad (Supernal, Ethical, Astral, Malkuth). 11. **Birth cards**: how often each of your birth cards was drawn in the period, grouped by role (birth Atu, decan card, Sun-sign Atu, court card), against the expected rate for that many cards.
 
-**Your own notes** (depend on evening entries, which the early history doesn't have, so these become useful as new days build up): 12. **Theme analysis**: top themes per week, month, season and year, with a theme-by-period heat map. Theme rename and merge tools are built just before this, so drifting tags ("change", "transition") can be tidied first. 13. **Resonance**: share of days marked "resonated", overall and broken down by suit, element, planet and Tree position. 14. **Event correlation view**: for a chosen card, suit, planet or theme, the event notes and outcomes from the days it appeared.
+**Your own notes** (depend on evening entries, which the early history doesn't have, so these become useful as new days build up): 12. **Theme analysis**: top themes per week, month, season and year, with a theme-by-period heat map. Theme rename, merge and delete tools (section 4.7) are built just before this, so drifting tags ("change", "transition") can be tidied first. 13. **Resonance**: share of days marked "resonated", overall and broken down by suit, element, planet and Tree position. 14. **Event correlation view**: for a chosen card, suit, planet or theme, the event notes and outcomes from the days it appeared.
 
 **Separate:** 15. **Jumpers**: how often cards jump, which cards jump most, their suits and elements, and how often a jumper shares a suit, element or Tree position with that day's main card. Kept separate from all other analyses.
 
@@ -311,7 +312,7 @@ Every analysis can show the selected period beside the previous one (this season
 | `/cards/{card:slug}`       | Card page with appearance history                                                                                                    |
 | `/stats`                   | Statistics dashboard                                                                                                                 |
 | `/notes`                   | Event notes list                                                                                                                     |
-| `/themes`                  | Manage themes (rename, merge)                                                                                                        |
+| `/themes`                  | Themes with their day counts; rename, merge and delete                                                                               |
 | `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), Emperor/Star placement, excerpt toggle, export/restore |
 
 ---
@@ -384,7 +385,7 @@ Each phase follows the build order above.
 2. Deck structure analyses (6.2, items 1–5)
 3. Time patterns (items 6–8)
 4. Attribution analyses, including the Tree heat map (items 9–11)
-5. Theme rename and merge tools, then theme, resonance and event correlation analyses (items 12–14)
+5. Theme rename, merge and delete tools, then theme, resonance and event correlation analyses (items 12–14)
 6. Jumper analysis (item 15)
 
 **Phase 3: Mobile**
