@@ -245,7 +245,7 @@ Built last in the core log, once every kind of data it covers exists.
 
 ## 6. Statistics and Analysis
 
-All statistics share a period selector (week, month, season, year, all time, custom) and are filterable by date range.
+All statistics share a period selector (season, year, all time, custom) and are filterable by date range. There is no week or month: a draw a day never gives enough cards in either to judge against the deck.
 
 By default, statistics count the **main card** only. A switch includes clarifiers, and charts show which mode they're in. Jumpers never enter the main statistics; they have their own analysis (6.2, item 15).
 
@@ -255,8 +255,6 @@ The framework is built first: periods (6.1), comparison with the previous period
 
 | Period | Definition                                                                                                                                                                                                                                                                                                  |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Week   | ISO week (Monday–Sunday)                                                                                                                                                                                                                                                                                    |
-| Month  | Calendar month                                                                                                                                                                                                                                                                                              |
 | Season | Selectable in settings, Northern Hemisphere. **Meteorological** (default): Winter Dec–Feb, Spring Mar–May, Summer Jun–Aug, Autumn Sep–Nov. **Astronomical**: solstices and equinoxes. **Celtic fire festivals**: Samhain (1 Nov), Imbolc (1 Feb), Beltane (1 May) and Lughnasadh (1 Aug) each open a season |
 | Year   | Calendar year                                                                                                                                                                                                                                                                                               |
 
@@ -284,7 +282,7 @@ Astronomical seasons open on the local date of each equinox and solstice, found 
 
 ### 6.3 Comparison with the previous period
 
-Every analysis can show the selected period beside the previous one (this month against last month, this week against last week), with the change marked on each chart and table.
+Every analysis can show the selected period beside the previous one (this season against last season, this year against last year), with the change marked on each chart and table.
 
 ### 6.4 Statistical honesty
 

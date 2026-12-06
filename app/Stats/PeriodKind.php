@@ -3,12 +3,11 @@
 namespace App\Stats;
 
 /**
- * The kinds of period the statistics can cover (spec 6.1).
+ * The kinds of period the statistics can cover (spec 6.1). There is no week or month: neither holds enough draws
+ * to judge against the deck.
  */
 enum PeriodKind: string
 {
-    case Week = 'week';
-    case Month = 'month';
     case Season = 'season';
     case Year = 'year';
     case AllTime = 'all';
@@ -17,8 +16,6 @@ enum PeriodKind: string
     public function label(): string
     {
         return match ($this) {
-            self::Week => 'Week',
-            self::Month => 'Month',
             self::Season => 'Season',
             self::Year => 'Year',
             self::AllTime => 'All time',

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { navigation } from '@/config/navigation';
+import { logout } from '@/routes';
 import { Link, usePage } from '@inertiajs/vue3';
+import { LogOut } from 'lucide-vue-next';
 import { nextTick, ref, watch } from 'vue';
 
 const props = defineProps<{ open: boolean }>();
@@ -73,6 +75,22 @@ watch(
                                 "
                             />
                             <span>{{ item.label }}</span>
+                        </Link>
+                    </li>
+                    <li class="border-t border-line pt-1">
+                        <Link
+                            :href="logout.url()"
+                            method="post"
+                            as="button"
+                            class="group flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-muted hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            @click="close"
+                        >
+                            <LogOut
+                                :size="18"
+                                aria-hidden="true"
+                                class="text-icon group-hover:text-current"
+                            />
+                            <span>Log out</span>
                         </Link>
                     </li>
                 </ul>

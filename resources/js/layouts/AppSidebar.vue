@@ -2,7 +2,9 @@
 import AppLogo from '@/components/AppLogo.vue';
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
 import { navGroups, navigation } from '@/config/navigation';
+import { logout } from '@/routes';
 import { Link, usePage } from '@inertiajs/vue3';
+import { LogOut } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const page = usePage();
@@ -67,8 +69,21 @@ const currentComponent = computed(() => page.component);
             </div>
         </nav>
 
-        <div class="border-t border-line p-4">
+        <div class="space-y-3 border-t border-line p-4">
             <ThemeSwitcher />
+            <Link
+                :href="logout.url()"
+                method="post"
+                as="button"
+                class="group flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+                <LogOut
+                    :size="18"
+                    aria-hidden="true"
+                    class="text-icon group-hover:text-current"
+                />
+                <span>Log out</span>
+            </Link>
         </div>
     </aside>
 </template>

@@ -166,10 +166,13 @@ const option = computed<EChartsOption>(() => {
 </script>
 
 <template>
-    <VChart
-        :option="option"
-        :update-options="{ notMerge: true }"
-        autoresize
-        class="h-80 w-full"
-    />
+    <!-- vue-echarts sizes its element to 100% of its parent with a rule outside any CSS layer, which beats
+         Tailwind's utilities, so the height has to be on this wrapper rather than on the chart. -->
+    <div class="h-80 w-full">
+        <VChart
+            :option="option"
+            :update-options="{ notMerge: true }"
+            autoresize
+        />
+    </div>
 </template>

@@ -169,10 +169,13 @@ it('lists only the member\'s own event notes', function () {
 it('analyses only the member\'s own draws', function () {
     $totalFor = fn (User $member, array $query) => propsAs($member, route('stats', $query))['suitCounts']['totals']['total'];
 
-    expect($totalFor($this->alice, ['period' => 'month', 'date' => '2026-09-01']))->toBe(0)
-        ->and($totalFor($this->bob, ['period' => 'month', 'date' => '2026-09-01']))->toBe(1)
-        ->and($totalFor($this->alice, ['period' => 'month', 'date' => '2026-10-01']))->toBe(3)
-        ->and($totalFor($this->bob, ['period' => 'month', 'date' => '2026-10-01']))->toBe(1);
+    $september = ['period' => 'custom', 'from' => '2026-09-01', 'to' => '2026-09-30'];
+    $october = ['period' => 'custom', 'from' => '2026-10-01', 'to' => '2026-10-31'];
+
+    expect($totalFor($this->alice, $september))->toBe(0)
+        ->and($totalFor($this->bob, $september))->toBe(1)
+        ->and($totalFor($this->alice, $october))->toBe(3)
+        ->and($totalFor($this->bob, $october))->toBe(1);
 });
 
 it('keeps each member\'s preferences and birth cards to themselves', function () {

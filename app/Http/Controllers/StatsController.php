@@ -33,7 +33,7 @@ class StatsController extends Controller
         ]);
 
         $today = CarbonImmutable::parse(today()->toDateString())->startOfDay();
-        $kind = PeriodKind::tryFrom($validated['period'] ?? '') ?? PeriodKind::Month;
+        $kind = PeriodKind::tryFrom($validated['period'] ?? '') ?? PeriodKind::Season;
         $includeClarifiers = $request->boolean('clarifiers');
         $compare = $request->boolean('compare', true);
 

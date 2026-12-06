@@ -50,15 +50,15 @@ function statsProps(mixed $test, array $query = []): array
     return $test->actingAs($test->user)->get(route('stats', $query))->viewData('page')['props'];
 }
 
-it('opens on the current month, counting main cards only', function () {
+it('opens on the current season, counting main cards only', function () {
     statsDay('2026-11-03', 'ace-of-wands', jumper: 'the-tower', clarifier: 'two-of-cups');
-    statsDay('2026-11-04', 'the-tower');
-    statsDay('2026-10-30', 'four-of-disks');
+    statsDay('2026-10-04', 'the-tower');
+    statsDay('2026-08-30', 'four-of-disks');
 
     $props = statsProps($this);
 
-    expect($props['period']['kind'])->toBe('month')
-        ->and($props['period']['label'])->toBe('November 2026')
+    expect($props['period']['kind'])->toBe('season')
+        ->and($props['period']['label'])->toBe('Autumn 2026')
         ->and($props['mode'])->toBe('Main cards only')
         ->and($props['suitCounts']['totals']['counts'])->toBe(['wands' => 1, 'majors' => 1, 'swords' => 0, 'cups' => 0, 'disks' => 0])
         ->and($props['suitCounts']['totals']['total'])->toBe(2);
@@ -104,16 +104,16 @@ it('tests the period\'s counts against the deck, and declines when there are too
 });
 
 it('compares the period with the one before, unless switched off', function () {
-    statsDay('2026-10-05', 'ace-of-wands');
-    statsDay('2026-10-06', 'ace-of-wands');
-    statsDay('2026-10-07', 'the-tower');
+    statsDay('2026-08-05', 'ace-of-wands');
+    statsDay('2026-08-06', 'ace-of-wands');
+    statsDay('2026-08-07', 'the-tower');
     statsDay('2026-11-05', 'ace-of-wands');
     statsDay('2026-11-06', 'two-of-cups');
 
     $with = statsProps($this)['comparison'];
     $rows = collect($with['rows'])->keyBy('key');
 
-    expect($with['period']['label'])->toBe('October 2026')
+    expect($with['period']['label'])->toBe('Summer 2026')
         ->and($with['total'])->toBe(3)
         ->and($rows['wands']['current'])->toBe(1)
         ->and($rows['wands']['previous'])->toBe(2)
@@ -167,13 +167,21 @@ it('lets the season setting change what the Season period covers', function () {
 });
 
 it('steps between periods, but not into the future', function () {
-    $november = statsProps($this)['controls'];
-    $october = statsProps($this, ['date' => '2026-10-15'])['controls'];
+    $autumn = statsProps($this)['controls'];
+    $summer = statsProps($this, ['date' => '2026-07-15'])['controls'];
 
-    expect($november['previousUrl'])->toContain('period=month')->toContain('date=2026-10-01')
-        ->and($november['nextUrl'])->toBeNull()
-        ->and($november['currentUrl'])->toContain('date=2026-11-01')
-        ->and($october['nextUrl'])->toContain('date=2026-11-01');
+    expect($autumn['previousUrl'])->toContain('period=season')->toContain('date=2026-06-01')
+        ->and($autumn['nextUrl'])->toBeNull()
+        ->and($autumn['currentUrl'])->toContain('date=2026-09-01')
+        ->and($summer['nextUrl'])->toContain('date=2026-09-01');
+});
+
+it('offers no week or month, which never hold enough draws to judge', function () {
+    expect(collect(statsProps($this)['controls']['kinds'])->pluck('value')->all())
+        ->toBe(['season', 'year', 'all', 'custom']);
+
+    $this->actingAs($this->user)->get(route('stats', ['period' => 'week']))->assertSessionHasErrors('period');
+    $this->actingAs($this->user)->get(route('stats', ['period' => 'month']))->assertSessionHasErrors('period');
 });
 
 it('rejects a period or date it does not understand', function () {

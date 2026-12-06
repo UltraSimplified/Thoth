@@ -28,19 +28,8 @@ function spanOf(Period $period): array
     return [$period->label, $period->start->toDateString(), $period->end->toDateString()];
 }
 
-it('takes a week as Monday to Sunday, numbered the ISO way', function () {
-    expect(spanOf(periodOn(PeriodKind::Week, '2026-11-18')))
-        ->toBe(['Week 47 of 2026, 16–22 Nov', '2026-11-16', '2026-11-22'])
-        ->and(spanOf(periodOn(PeriodKind::Week, '2026-11-29')))
-        ->toBe(['Week 48 of 2026, 23–29 Nov', '2026-11-23', '2026-11-29'])
-        ->and(spanOf(periodOn(PeriodKind::Week, '2026-10-29')))
-        ->toBe(['Week 44 of 2026, 26 Oct – 1 Nov', '2026-10-26', '2026-11-01']);
-});
-
-it('takes a month and a year as the calendar says', function () {
-    expect(spanOf(periodOn(PeriodKind::Month, '2026-02-10')))->toBe(['February 2026', '2026-02-01', '2026-02-28'])
-        ->and(spanOf(periodOn(PeriodKind::Month, '2028-02-10')))->toBe(['February 2028', '2028-02-01', '2028-02-29'])
-        ->and(spanOf(periodOn(PeriodKind::Year, '2026-11-20')))->toBe(['2026', '2026-01-01', '2026-12-31']);
+it('takes a year as the calendar says', function () {
+    expect(spanOf(periodOn(PeriodKind::Year, '2026-11-20')))->toBe(['2026', '2026-01-01', '2026-12-31']);
 });
 
 it('follows the meteorological seasons by default, with winter crossing the new year', function () {
@@ -119,24 +108,21 @@ it('defaults a custom period to the 30 days ending on the anchor', function () {
 it('steps to the previous and next period of the same kind', function () {
     $periods = app(Periods::class);
 
-    $month = periodOn(PeriodKind::Month, '2026-03-31');
     $season = periodOn(PeriodKind::Season, '2026-11-20', SeasonDefinition::Meteorological);
     $winter = periodOn(PeriodKind::Season, '2027-01-10');
     $custom = $periods->resolve(PeriodKind::Custom, CarbonImmutable::parse('2026-11-20'), CarbonImmutable::parse('2026-10-05'), CarbonImmutable::parse('2026-10-18'));
 
-    expect($periods->previous($month)->label)->toBe('February 2026')
-        ->and($periods->next($month)->label)->toBe('April 2026')
-        ->and(spanOf($periods->previous($season)))->toBe(['Summer 2026', '2026-06-01', '2026-08-31'])
+    expect(spanOf($periods->previous($season)))->toBe(['Summer 2026', '2026-06-01', '2026-08-31'])
         ->and(spanOf($periods->next($season)))->toBe(['Winter 2026/27', '2026-12-01', '2027-02-28'])
         ->and(spanOf($periods->previous($winter)))->toBe(['Autumn 2026', '2026-09-01', '2026-11-30'])
-        ->and(spanOf($periods->previous(periodOn(PeriodKind::Week, '2026-11-18'))))->toBe(['Week 46 of 2026, 9–15 Nov', '2026-11-09', '2026-11-15'])
         ->and(spanOf($periods->previous(periodOn(PeriodKind::Year, '2026-06-01'))))->toBe(['2025', '2025-01-01', '2025-12-31'])
+        ->and(spanOf($periods->next(periodOn(PeriodKind::Year, '2026-06-01'))))->toBe(['2027', '2027-01-01', '2027-12-31'])
         ->and(spanOf($periods->previous($custom)))->toBe(['21 Sep – 4 Oct 2026', '2026-09-21', '2026-10-04'])
         ->and($periods->next($custom))->toBeNull();
 });
 
 it('splits a period into the calendar months it touches, cut to the period', function () {
-    $period = periodOn(PeriodKind::Week, '2026-10-29');
+    $period = app(Periods::class)->resolve(PeriodKind::Custom, CarbonImmutable::parse('2026-11-20'), CarbonImmutable::parse('2026-10-26'), CarbonImmutable::parse('2026-11-01'));
 
     $buckets = collect($period->monthBuckets())->map(fn (array $bucket): array => [
         $bucket['label'], $bucket['start']->toDateString(), $bucket['end']->toDateString(),

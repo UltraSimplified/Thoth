@@ -23,7 +23,7 @@ It is a single-user web app built with Laravel and Vue through Inertia. An Andro
 - **Birth cards.** From your date of birth: the birth Atu triad, the decan card, the Sun-sign Atu and the court card, marked wherever they appear.
 - **Calendar.** A month grid with a small card on every day, and a list of days you can filter by date, suit, element, planet, sign, theme and resonance, or search. Hover a card to read the start of that day's interpretation notes.
 - **The sky today.** A card on Today shows the Moon's phase and its meaning, the Sun's and Moon's signs, the next full and new moons, and the Thoth cards the Sun's place calls up.
-- **Statistics.** Analyse any week, month, season, year, custom range or all time, with an option to include clarifiers and to compare against the period before. Each analysis sets your counts against what a random draw from the deck would give and says, in plain English, whether the difference is beyond chance. The first analysis, suits and the Major Arcana month by month, is in place.
+- **Statistics.** Analyse any season, year, custom range or all time, with an option to include clarifiers and to compare against the period before. Each analysis sets your counts against what a random draw from the deck would give and says, in plain English, whether the difference is beyond chance. The first analysis, suits and the Major Arcana month by month, is in place.
 - **Export and restore.** Export days and card notes as CSV, take a full JSON backup and restore from it.
 - **Themes.** Light, Dark and Goblin, or follow the system.
 

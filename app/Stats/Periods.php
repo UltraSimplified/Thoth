@@ -28,8 +28,6 @@ final class Periods
         $anchor = $anchor->startOfDay();
 
         return match ($kind) {
-            PeriodKind::Week => $this->week($anchor),
-            PeriodKind::Month => $this->month($anchor),
             PeriodKind::Season => $this->season($anchor),
             PeriodKind::Year => $this->year($anchor),
             PeriodKind::AllTime => $this->allTime($anchor),
@@ -47,8 +45,6 @@ final class Periods
     public function previous(Period $period): ?Period
     {
         return match ($period->kind) {
-            PeriodKind::Week => $this->week($period->start->subWeek()),
-            PeriodKind::Month => $this->month($period->start->subMonthNoOverflow()),
             PeriodKind::Season => $this->season($period->start->subDay()),
             PeriodKind::Year => $this->year($period->start->subYear()),
             PeriodKind::AllTime => null,
@@ -65,8 +61,6 @@ final class Periods
     public function next(Period $period): ?Period
     {
         return match ($period->kind) {
-            PeriodKind::Week => $this->week($period->start->addWeek()),
-            PeriodKind::Month => $this->month($period->start->addMonthNoOverflow()),
             PeriodKind::Season => $this->season($period->end->addDay()),
             PeriodKind::Year => $this->year($period->start->addYear()),
             PeriodKind::AllTime, PeriodKind::Custom => null,
@@ -79,25 +73,6 @@ final class Periods
     public function seasonLabelOn(CarbonInterface $date): string
     {
         return $this->seasons->seasonOn($date, $this->settings->seasonDefinition())['label'];
-    }
-
-    private function week(CarbonImmutable $anchor): Period
-    {
-        $start = $anchor->startOfWeek(CarbonInterface::MONDAY);
-        $end = $start->addDays(6);
-
-        $dates = $start->month === $end->month
-            ? "{$start->day}–{$end->translatedFormat('j M')}"
-            : "{$start->translatedFormat('j M')} – {$end->translatedFormat('j M')}";
-
-        return new Period(PeriodKind::Week, $start, $end, "Week {$start->isoWeek} of {$start->isoWeekYear}, {$dates}");
-    }
-
-    private function month(CarbonImmutable $anchor): Period
-    {
-        $start = $anchor->startOfMonth();
-
-        return new Period(PeriodKind::Month, $start, $anchor->endOfMonth()->startOfDay(), $start->translatedFormat('F Y'));
     }
 
     private function season(CarbonImmutable $anchor): Period
