@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\SeasonDefinition;
+use App\Services\AppSettings;
 use App\Services\Sky;
 use App\Services\SkyToday;
 use Carbon\CarbonImmutable;
@@ -84,7 +86,7 @@ it('finds the moment the Sun enters its next sign', function () {
 it('describes the sky now for the Today card', function () {
     $this->seed(DeckSeeder::class);
 
-    $sky = app(SkyToday::class)->forInstant(CarbonImmutable::parse('2026-11-20 09:00', 'Europe/London'));
+    $sky = app(SkyToday::class)->forInstant(CarbonImmutable::parse('2026-11-20 09:00', 'Europe/London'), SeasonDefinition::Meteorological);
 
     expect($sky['sun'])->toMatchArray(['sign' => 'Scorpio', 'degree' => 28])
         ->and($sky['sun']['enters'])->toMatchArray(['sign' => 'Sagittarius', 'date' => '2026-11-22', 'label' => '22 Nov', 'days' => 2])
@@ -97,10 +99,69 @@ it('describes the sky now for the Today card', function () {
 });
 
 it('gives no cards before the deck has been seeded', function () {
-    $sky = app(SkyToday::class)->forInstant(CarbonImmutable::parse('2026-11-20 09:00', 'Europe/London'));
+    $sky = app(SkyToday::class)->forInstant(CarbonImmutable::parse('2026-11-20 09:00', 'Europe/London'), SeasonDefinition::Meteorological);
 
     expect($sky['cards'])->toBe([])
         ->and($sky['sun']['sign'])->toBe('Scorpio');
+});
+
+it('places the day in its season under each definition, with the season that follows', function (SeasonDefinition $definition, array $season) {
+    $sky = app(SkyToday::class)->forInstant(CarbonImmutable::parse('2026-12-09 09:00', 'Europe/London'), $definition);
+
+    expect($sky['season'])->toBe($season);
+})->with([
+    'meteorological' => [SeasonDefinition::Meteorological, [
+        'name' => 'Winter',
+        'label' => 'Winter 2026/27',
+        'definition' => 'Meteorological',
+        'start' => ['date' => '2026-12-01', 'label' => '1 Dec 2026'],
+        'end' => ['date' => '2027-02-28', 'label' => '28 Feb 2027'],
+        'day' => 9,
+        'length' => 90,
+        'next' => ['name' => 'Spring', 'date' => '2027-03-01', 'label' => '1 Mar', 'days' => 82],
+    ]],
+    'astronomical' => [SeasonDefinition::Astronomical, [
+        'name' => 'Autumn',
+        'label' => 'Autumn 2026',
+        'definition' => 'Astronomical',
+        'start' => ['date' => '2026-09-23', 'label' => '23 Sep 2026'],
+        'end' => ['date' => '2026-12-20', 'label' => '20 Dec 2026'],
+        'day' => 78,
+        'length' => 89,
+        'next' => ['name' => 'Winter', 'date' => '2026-12-21', 'label' => '21 Dec', 'days' => 12],
+    ]],
+    'Celtic fire festivals' => [SeasonDefinition::Celtic, [
+        'name' => 'Samhain',
+        'label' => 'Samhain 2026/27',
+        'definition' => 'Celtic fire festivals',
+        'start' => ['date' => '2026-11-01', 'label' => '1 Nov 2026'],
+        'end' => ['date' => '2027-01-31', 'label' => '31 Jan 2027'],
+        'day' => 39,
+        'length' => 92,
+        'next' => ['name' => 'Imbolc', 'date' => '2027-02-01', 'label' => '1 Feb', 'days' => 54],
+    ]],
+]);
+
+it('counts the opening day as the first of a season and the last day as its last', function () {
+    $sky = app(SkyToday::class);
+
+    $opening = $sky->forInstant(CarbonImmutable::parse('2026-12-01 00:30', 'Europe/London'), SeasonDefinition::Meteorological)['season'];
+    $closing = $sky->forInstant(CarbonImmutable::parse('2027-02-28 23:30', 'Europe/London'), SeasonDefinition::Meteorological)['season'];
+
+    expect($opening)->toMatchArray(['name' => 'Winter', 'day' => 1, 'length' => 90])
+        ->and($closing)->toMatchArray(['name' => 'Winter', 'day' => 90])
+        ->and($closing['next'])->toMatchArray(['name' => 'Spring', 'days' => 1]);
+});
+
+it('shows the season on the Today screen under the member\'s chosen definition', function () {
+    Date::setTestNow(CarbonImmutable::parse('2026-12-09 09:00', 'Europe/London'));
+    $this->actingAs(User::factory()->create());
+    app(AppSettings::class)->setSeasonDefinition(SeasonDefinition::Celtic);
+
+    $season = $this->get(route('today'))->viewData('page')['props']['sky']['season'];
+
+    expect($season)->toMatchArray(['name' => 'Samhain', 'definition' => 'Celtic fire festivals'])
+        ->and($season['next']['name'])->toBe('Imbolc');
 });
 
 it('sends the sky to the Today screen', function () {
@@ -114,5 +175,6 @@ it('sends the sky to the Today screen', function () {
     expect($sky['sun']['sign'])->toBe('Scorpio')
         ->and($sky['moon']['sign'])->toBeIn(['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'])
         ->and($sky['phase'])->toHaveKeys(['key', 'name', 'waxing', 'illumination', 'age', 'elongation'])
+        ->and($sky['season'])->toMatchArray(['name' => 'Autumn', 'definition' => 'Meteorological'])
         ->and($sky['cards'])->toHaveCount(3);
 });

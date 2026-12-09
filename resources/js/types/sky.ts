@@ -25,5 +25,20 @@ export interface SkyData {
         elongation: number;
     };
     next: { newMoon: SkyDay; fullMoon: SkyDay };
+    /** The season today falls in, under the definition chosen in settings. */
+    season: {
+        name: string;
+        /** The name with its year, as "Winter 2026/27". */
+        label: string;
+        /** The definition's name, as "Meteorological". */
+        definition: string;
+        start: { date: string; label: string };
+        end: { date: string; label: string };
+        /** Which day of the season today is, counting the opening day as 1. */
+        day: number;
+        /** How many days the season runs. */
+        length: number;
+        next: SkyDay & { name: string };
+    };
     cards: { role: string; name: string; title: string | null; url: string }[];
 }

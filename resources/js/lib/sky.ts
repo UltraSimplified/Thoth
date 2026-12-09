@@ -125,6 +125,49 @@ export const SIGN_INFO: Record<string, SignInfo> = {
     },
 };
 
+export interface SeasonInfo {
+    meaning: string;
+}
+
+/**
+ * A line for each season, under all three definitions. The Celtic seasons are named for the fire festival that
+ * opens them.
+ */
+export const SEASON_INFO: Record<string, SeasonInfo> = {
+    Spring: {
+        meaning:
+            'Light outpaces the dark and growth quickens. A time to sow, start and stretch.',
+    },
+    Summer: {
+        meaning:
+            'Long days and full growth. Tend what is flourishing and enjoy it while it lasts.',
+    },
+    Autumn: {
+        meaning:
+            'The harvest comes in as the light shortens. Gather, take stock and let go of what is spent.',
+    },
+    Winter: {
+        meaning:
+            'The longest nights, and then the slow return of the light. Rest, conserve and plan quietly.',
+    },
+    Imbolc: {
+        meaning:
+            "Brigid's season: the first stirrings under the frost. Clear out, kindle a small flame and get ready.",
+    },
+    Beltane: {
+        meaning:
+            'The bright half of the year opens with fire and blossom. A time of vitality, desire and joining.',
+    },
+    Lughnasadh: {
+        meaning:
+            "Lugh's season and the first harvest. Gather the first fruits, give thanks and test your skill.",
+    },
+    Samhain: {
+        meaning:
+            'The dark half of the year opens and the veil is said to thin. Remember what has ended and turn inward.',
+    },
+};
+
 /** "today", "tomorrow" or "in 4 days". */
 export function inDays(days: number): string {
     if (days <= 0) {

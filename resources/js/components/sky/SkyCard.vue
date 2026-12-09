@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import MoonPhaseImage from '@/components/sky/MoonPhaseImage.vue';
-import { PHASE_INFO, SIGN_INFO, inDays } from '@/lib/sky';
+import { PHASE_INFO, SEASON_INFO, SIGN_INFO, inDays } from '@/lib/sky';
 import type { SkyData } from '@/types/sky';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 /**
  * A small card for the Today screen: the Moon's phase and what it is said to mean, the Moon's sign and the
- * Sun's, when the next full and new moons fall, and the Thoth cards the date's place in the zodiac calls up.
+ * Sun's, the season under the definition chosen in settings, when the next full and new moons fall, and the
+ * Thoth cards the date's place in the zodiac calls up.
  */
 const props = defineProps<{ sky: SkyData }>();
 
 const phase = computed(() => PHASE_INFO[props.sky.phase.key]);
 const sun = computed(() => SIGN_INFO[props.sky.sun.sign]);
 const moon = computed(() => SIGN_INFO[props.sky.moon.sign]);
+const season = computed(() => SEASON_INFO[props.sky.season.name]);
 
 const imageLabel = computed(
     () => `${props.sky.phase.name} moon, ${props.sky.phase.illumination}% lit`,
@@ -72,6 +74,24 @@ const imageLabel = computed(
                     >
                 </dt>
                 <dd class="text-ink">{{ moon.moon }}</dd>
+            </div>
+            <div class="space-y-0.5 sm:col-span-2">
+                <dt class="font-medium text-ink">
+                    {{ sky.season.label }}, day {{ sky.season.day }} of
+                    {{ sky.season.length }}
+                    <span class="font-normal text-muted"
+                        >({{ sky.season.definition }})</span
+                    >
+                </dt>
+                <dd v-if="season" class="text-ink">{{ season.meaning }}</dd>
+                <dd class="text-xs text-muted">
+                    Runs {{ sky.season.start.label }} to
+                    {{ sky.season.end.label }}.
+                    {{ sky.season.next.name }} begins on
+                    {{ sky.season.next.label }} ({{
+                        inDays(sky.season.next.days)
+                    }}).
+                </dd>
             </div>
         </dl>
 

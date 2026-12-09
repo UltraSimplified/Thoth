@@ -194,7 +194,7 @@ The core daily flow, built on the card picker, the tree and the journal link.
 
 **No draw today:** the event note and journal link can be filled in without a card.
 
-**The sky today:** a small card at the top of Today shows the Moon's phase, drawn from the Moon's angle to the Sun, with how much of it is lit and what the phase is said to mean. It also gives the signs the Sun and the Moon are in, with a line on each, when the Sun moves into its next sign, and the dates of the next full and new moons. It links the Thoth cards the Sun's place calls up: its Sun-sign Atu, decan card and court card, by the birth-card rules in 4.4. Positions come from low-precision formulae (the Moon to about 0.3°), which is plenty for a phase and a sign.
+**The sky today:** a small card at the top of Today shows the Moon's phase, drawn from the Moon's angle to the Sun, with how much of it is lit and what the phase is said to mean. It also gives the signs the Sun and the Moon are in, with a line on each, when the Sun moves into its next sign, and the dates of the next full and new moons. Below the Moon's sign it names the season under the definition chosen in settings (6.1), with a line on it, which day of the season today is, the season's dates and when the next one opens. It links the Thoth cards the Sun's place calls up: its Sun-sign Atu, decan card and court card, by the birth-card rules in 4.4. Positions come from low-precision formulae (the Moon to about 0.3°), which is plenty for a phase and a sign.
 
 **Celtic Cross:** once the day's card is logged, Today lists the day's spreads and offers "Lay a Celtic Cross" (4.11).
 
