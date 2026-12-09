@@ -14,9 +14,11 @@ use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
- * No request may leave the app: a spread's interpretation is built from data the app holds.
+ * No request may leave the app: a spread's interpretation is built from data the app holds. Server-side
+ * rendering is turned off, because while the Vite dev server runs Inertia would send each page to it.
  */
 beforeEach(function () {
+    config(['inertia.ssr.enabled' => false]);
     Http::preventStrayRequests();
     $this->seed(DeckSeeder::class);
     Carbon::setTestNow(CarbonImmutable::parse('2026-12-06 09:00', 'Europe/London'));
