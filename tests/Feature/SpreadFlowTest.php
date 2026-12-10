@@ -371,11 +371,14 @@ it('deletes a spread and leaves the day and its reading as they were', function 
     );
 });
 
-it('lays, shows and lists a spread with no starting card', function () {
+it('lays, shows and lists a spread with no starting card, showing its first card in the list', function () {
     $spread = Spread::factory()
         ->withoutStartingCard()
         ->startedAt(CarbonImmutable::parse('2026-01-11 23:00', 'Europe/London'))
         ->create(['question' => 'How will my life change?']);
+
+    $this->get(route('spreads'))
+        ->assertInertia(fn (Assert $page) => $page->where('spreads.0.firstCard', null));
 
     layTen($spread);
 
@@ -390,7 +393,10 @@ it('lays, shows and lists a spread with no starting card', function () {
         );
 
     $this->get(route('spreads'))
-        ->assertInertia(fn (Assert $page) => $page->where('spreads.0.significator', null));
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('spreads.0.significator', null)
+            ->where('spreads.0.firstCard.name', 'Six of Cups')
+        );
 
     $this->get(route('days.show', '2026-01-11'))
         ->assertInertia(fn (Assert $page) => $page->where('spreads.0.significatorName', null));

@@ -29,7 +29,7 @@ class SpreadController extends Controller
     public function index(): Response
     {
         $spreads = Spread::query()
-            ->with('significator')
+            ->with(['significator', 'heart.card'])
             ->withCount('cards')
             ->orderByDesc('started_at')
             ->get()
@@ -41,6 +41,7 @@ class SpreadController extends Controller
                 'startedAt' => $spread->started_at->format('H:i'),
                 'question' => $spread->question,
                 'significator' => $spread->significator === null ? null : (new CardResource($spread->significator))->resolve(),
+                'firstCard' => $spread->heart === null ? null : (new CardResource($spread->heart->card))->resolve(),
                 'placed' => $spread->cards_count,
                 'complete' => $spread->isComplete(),
             ]);

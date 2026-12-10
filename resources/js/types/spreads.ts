@@ -75,6 +75,11 @@ export interface SpreadListEntry {
         CardData,
         'id' | 'slug' | 'name' | 'title' | 'imageUrl' | 'thumbnailUrl'
     > | null;
+    /** The card in position 1 once it is placed, shown in the list for a spread laid without a starting card. */
+    firstCard: Pick<
+        CardData,
+        'id' | 'slug' | 'name' | 'title' | 'imageUrl' | 'thumbnailUrl'
+    > | null;
     /** How many of the ten positions are filled. */
     placed: number;
     complete: boolean;

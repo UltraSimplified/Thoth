@@ -6,8 +6,20 @@ import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { SpreadListEntry } from '@/types/spreads';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
-defineProps<{ spreads: SpreadListEntry[] }>();
+const props = defineProps<{ spreads: SpreadListEntry[] }>();
+
+/**
+ * Each spread with the card shown beside it: the card it was laid on, or for a spread laid without a starting
+ * card, its first card once placed.
+ */
+const listed = computed(() =>
+    props.spreads.map((spread) => ({
+        ...spread,
+        shownCard: spread.significator ?? spread.firstCard,
+    })),
+);
 
 const form = useForm({ question: '' });
 
@@ -74,15 +86,15 @@ function start(): void {
             v-else
             class="divide-y divide-line rounded-lg border border-line bg-surface"
         >
-            <li v-for="spread in spreads" :key="spread.id">
+            <li v-for="spread in listed" :key="spread.id">
                 <Link
                     :href="spread.url"
                     class="flex items-center gap-4 p-4 hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                 >
                     <div class="w-12 shrink-0">
                         <CardImage
-                            v-if="spread.significator"
-                            :card="spread.significator"
+                            v-if="spread.shownCard"
+                            :card="spread.shownCard"
                             size="thumbnail"
                         />
                         <div

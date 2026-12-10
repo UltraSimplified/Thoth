@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -74,6 +75,17 @@ class Spread extends Model
     public function cards(): HasMany
     {
         return $this->hasMany(SpreadCard::class)->orderBy('position');
+    }
+
+    /**
+     * The card in position 1, the heart of the spread, once it is placed. The list shows it for a spread laid
+     * without a starting card.
+     *
+     * @return HasOne<SpreadCard, $this>
+     */
+    public function heart(): HasOne
+    {
+        return $this->hasOne(SpreadCard::class)->where('position', CelticCrossPosition::Heart->value);
     }
 
     /**
