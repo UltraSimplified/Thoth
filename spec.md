@@ -194,7 +194,9 @@ The core daily flow, built on the card picker, the tree and the journal link.
 
 **No draw today:** the event note and journal link can be filled in without a card.
 
-**The sky today:** a small card at the top of Today shows the Moon's phase, drawn from the Moon's angle to the Sun, with how much of it is lit and what the phase is said to mean. It also gives the signs the Sun and the Moon are in, with a line on each, when the Sun moves into its next sign, and the dates of the next full and new moons. Below the Moon's sign it names the season under the definition chosen in settings (6.1), with a line on it, which day of the season today is, the season's dates and when the next one opens. It links the Thoth cards the Sun's place calls up: its Sun-sign Atu, decan card and court card, by the birth-card rules in 4.4. Positions come from low-precision formulae (the Moon to about 0.3°), which is plenty for a phase and a sign.
+**The season:** a panel at the top of Today, above the sky card, names the season under the definition chosen in settings (6.1), with a line on it, which day of the season today is, the season's dates and when the next one opens. Beside it is the season's image: a standard tapestry image that ships with the site, or the member's own if they upload one in settings.
+
+**The sky today:** a small card below the season shows the Moon's phase, drawn from the Moon's angle to the Sun, with how much of it is lit and what the phase is said to mean. It also gives the signs the Sun and the Moon are in, with a line on each, when the Sun moves into its next sign, and the dates of the next full and new moons. It links the Thoth cards the Sun's place calls up: its Sun-sign Atu, decan card and court card, by the birth-card rules in 4.4. Positions come from low-precision formulae (the Moon to about 0.3°), which is plenty for a phase and a sign.
 
 **Celtic Cross:** once the day's card is logged, Today lists the day's spreads and offers "Lay a Celtic Cross" (4.11).
 
@@ -282,6 +284,7 @@ Some days call for a fuller look than one card gives. A Celtic Cross can be laid
 - Each member has their own scans: up to 78 images in their own folder on the private `scans` disk (`storage/app/private/scans/{member id}/` unless `SCANS_ROOT` points elsewhere), named by slug, e.g. `the-aeon.webp`. The mobile app may bundle images under `resources/images/cards/` instead.
 - Provide thumbnail (about 200px wide) and full (about 800px wide) sizes, in WebP.
 - Scans are served only to their owner, through `/cards/{card}/scan/{full|thumb}`. No URL names a member, so no member can ask for another's. Browsers may keep a scan privately for a year; each new scan gets a new token in its URL, so a replaced scan shows at once.
+- Every season of every season definition has a standard tapestry image, kept in `public/images/seasons/` under the same names as uploads (below). Each member can also upload their own image for each season of each season definition in settings, so Astronomical spring can look different from Meteorological spring; removing it brings back the standard one. It is cropped square to 480px WebP and kept in the same folder under `seasons/`. Meteorological and Celtic images go by the season's name, e.g. `seasons/samhain.webp`; Astronomical ones carry the definition too, e.g. `seasons/astronomical-spring.webp`. Each is served only to its owner through `/seasons/{definition}/{season}/image`, with a new token in the URL for each upload.
 - An artisan command `cards:import-images {dir} --member={email}` crops and resizes a folder of scans for one member (the administrator when no member is named) and names them by slug. A member can also replace one card's scan from its card page.
 - **Source:** the Thoth deck artwork (Lady Frieda Harris) is under copyright. Each member uses scans of their own physical deck for personal use; scans are never shown to another member, and the app and its images are not published or redistributed. A card-back placeholder is used when the member has no scan of a card.
 
@@ -358,7 +361,7 @@ Every analysis can show the selected period beside the previous one (this season
 | `/stats`                   | Statistics dashboard                                                                                                                                                                                                                       |
 | `/notes`                   | Event notes list                                                                                                                                                                                                                           |
 | `/themes`                  | Themes with their day counts; rename, merge and delete                                                                                                                                                                                     |
-| `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), Emperor/Star placement, excerpt toggle, export/restore                                                                                                       |
+| `/settings`                | Theme, birth cards, season definition (meteorological, astronomical, Celtic), season images, Emperor/Star placement, excerpt toggle, export/restore                                                                                        |
 
 ---
 

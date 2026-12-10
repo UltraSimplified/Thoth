@@ -8,6 +8,7 @@ import {
 import { store as restoreStore } from '@/actions/App/Http/Controllers/RestoreController';
 import { update as updateSettings } from '@/actions/App/Http/Controllers/SettingsController';
 import PageHeader from '@/components/PageHeader.vue';
+import SeasonImageUpload from '@/components/seasons/SeasonImageUpload.vue';
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -25,6 +26,14 @@ interface SettingsData {
 const props = defineProps<{
     status: string | null;
     settings: SettingsData;
+    seasonImages: {
+        definition: string;
+        key: string;
+        name: string;
+        /** The member's own image, or the standard one until they upload theirs. */
+        image: string;
+        uploaded: boolean;
+    }[];
     birthCards: { role: string; name: string; slug: string }[];
 }>();
 
@@ -200,6 +209,26 @@ function submitRestore(): void {
                     Head each calendar month with its season, such as Samhain
                     (November, December, January)
                 </label>
+
+                <div class="space-y-3 pt-2">
+                    <h3 class="text-sm font-medium text-ink">Season images</h3>
+                    <p class="text-sm text-muted">
+                        An image for each season of the definition above, shown
+                        beside the season on Today. Each season starts with a
+                        standard tapestry image. Upload your own to use it
+                        instead, or remove yours to go back to the standard one.
+                        Uploads are cropped square, so keep what matters in the
+                        middle.
+                    </p>
+                    <ul class="grid max-w-xl grid-cols-4 gap-3">
+                        <li
+                            v-for="season in props.seasonImages"
+                            :key="season.key"
+                        >
+                            <SeasonImageUpload :season="season" />
+                        </li>
+                    </ul>
+                </div>
             </section>
 
             <section

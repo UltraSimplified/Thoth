@@ -23,7 +23,8 @@ It is a single-user web app built with Laravel and Vue through Inertia. An Andro
 - **Birth cards.** From your date of birth: the birth Atu triad, the decan card, the Sun-sign Atu and the court card, marked wherever they appear.
 - **Celtic Cross.** Now and then, lay a guided Celtic Cross for the day on top of the day's own card, entering each card from your deck as its position lights up. The app interprets it inside itself, from each position's meaning for the day, your own card notes or a drafted meaning, elemental dignities between neighbouring cards and any unusual balance of Majors or suits. Then say which cards rang true and write a paragraph. Spreads never count towards the statistics or draw counts.
 - **Calendar.** A month grid with a small card on every day, and a list of days you can filter by date, suit, element, planet, sign, theme and resonance, or search. Hover a card to read the start of that day's interpretation notes.
-- **The sky today.** A card on Today shows the Moon's phase and its meaning, the Sun's and Moon's signs, the season under your chosen definition, the next full and new moons, and the Thoth cards the Sun's place calls up.
+- **The season.** A panel at the top of Today names the season under your chosen definition, with a line on it, how far into it you are and when the next one opens, beside a tapestry image of the season. Each season of each definition has a standard image, and you can upload your own in Settings.
+- **The sky today.** A card on Today shows the Moon's phase and its meaning, the Sun's and Moon's signs, the next full and new moons, and the Thoth cards the Sun's place calls up.
 - **Statistics.** Analyse any season, year, custom range or all time, with an option to include clarifiers and to compare against the period before. Each analysis sets your counts against what a random draw from the deck would give and says, in plain English, whether the difference is beyond chance. The first analysis, suits and the Major Arcana month by month, is in place.
 - **Export and restore.** Export days and card notes as CSV, take a full JSON backup and restore from it.
 - **Themes.** Light, Dark and Goblin, or follow the system.
@@ -81,7 +82,7 @@ The repository has no card images. Each member scans their own deck, and their s
 php artisan cards:import-images /path/to/scans --member=you@example.com
 ```
 
-Without `--member`, the scans go to the administrator. Name each scan by its card, for example `The Aeon.jpg` or `seven-of-disks.png`. The command crops each scan to the card's shape and makes an 800px image and a 200px thumbnail in WebP. A member can also replace a single card's image by clicking it on its card page. Until a member has a scan of a card, it shows the card back.
+Without `--member`, the scans go to the administrator. Name each scan by its card, for example `The Aeon.jpg` or `seven-of-disks.png`. The command crops each scan to the card's shape and makes an 800px image and a 200px thumbnail in WebP. A member can also replace a single card's image by clicking it on its card page. Until a member has a scan of a card, it shows the card back. The images members upload for each season in Settings (a set for each season definition) are kept in the same folder, under `seasons/`.
 
 ## Commands
 

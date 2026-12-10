@@ -29,6 +29,11 @@ final class AppSettings
 
     public const JOURNAL_TIMEZONE_CONFIRMED = 'journal_timezone_confirmed';
 
+    /**
+     * Followed by the season's key, as "season_image_samhain": the token of the member's image for that season.
+     */
+    public const SEASON_IMAGE_PREFIX = 'season_image_';
+
     public function theme(): ThemePreference
     {
         return ThemePreference::tryFrom(Setting::read(self::THEME, '') ?? '') ?? ThemePreference::System;
@@ -73,6 +78,24 @@ final class AppSettings
     public function showSeasonOnCalendar(): bool
     {
         return Setting::read(self::SHOW_SEASON_ON_CALENDAR, '0') === '1';
+    }
+
+    /**
+     * A token for the member's uploaded image of a season, new with each upload, or null while they have none.
+     *
+     * @param  string  $slot  the name the image is kept under, from SeasonImageStore::slot()
+     */
+    public function seasonImageToken(string $slot): ?string
+    {
+        return Setting::read(self::SEASON_IMAGE_PREFIX.$slot);
+    }
+
+    /**
+     * @param  string  $slot  the name the image is kept under, from SeasonImageStore::slot()
+     */
+    public function setSeasonImageToken(string $slot, ?string $token): void
+    {
+        Setting::write(self::SEASON_IMAGE_PREFIX.$slot, $token);
     }
 
     public function journalTimezoneConfirmed(): bool

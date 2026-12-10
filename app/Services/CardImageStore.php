@@ -40,18 +40,18 @@ final class CardImageStore
      */
     public function storeScan(Card $card, string $bytes, float $ratio = self::CARD_RATIO): bool
     {
-        $image = @imagecreatefromstring($bytes);
+        $image = WebpImage::decode($bytes);
 
-        if ($image === false) {
+        if ($image === null) {
             return false;
         }
 
-        $cropped = $this->cropToRatio($image, $ratio);
+        $cropped = WebpImage::cropToRatio($image, $ratio);
 
         $memberId = MemberScope::currentMemberId($card);
 
-        $this->store($this->scaleTo($cropped, self::FULL_WIDTH), self::pathFor($memberId, $card, CardImageSize::Full));
-        $this->store($this->scaleTo($cropped, self::THUMBNAIL_WIDTH), self::pathFor($memberId, $card, CardImageSize::Thumbnail));
+        $this->store(WebpImage::scaleTo($cropped, self::FULL_WIDTH), self::pathFor($memberId, $card, CardImageSize::Full));
+        $this->store(WebpImage::scaleTo($cropped, self::THUMBNAIL_WIDTH), self::pathFor($memberId, $card, CardImageSize::Thumbnail));
 
         $this->deck->recordScan($card);
 
@@ -69,45 +69,8 @@ final class CardImageStore
         };
     }
 
-    /**
-     * Crop the centre of the scan to the card's proportions, dropping any border around it.
-     */
-    private function cropToRatio(\GdImage $image, float $ratio): \GdImage
-    {
-        $width = imagesx($image);
-        $height = imagesy($image);
-
-        if ($width / $height > $ratio) {
-            $croppedWidth = (int) round($height * $ratio);
-            $croppedHeight = $height;
-        } else {
-            $croppedWidth = $width;
-            $croppedHeight = (int) round($width / $ratio);
-        }
-
-        $cropped = imagecrop($image, [
-            'x' => (int) (($width - $croppedWidth) / 2),
-            'y' => (int) (($height - $croppedHeight) / 2),
-            'width' => $croppedWidth,
-            'height' => $croppedHeight,
-        ]);
-
-        return $cropped === false ? $image : $cropped;
-    }
-
-    private function scaleTo(\GdImage $image, int $width): \GdImage
-    {
-        $scaled = imagescale($image, $width);
-
-        return $scaled === false ? $image : $scaled;
-    }
-
     private function store(\GdImage $image, string $path): void
     {
-        ob_start();
-        imagewebp($image, null, self::QUALITY);
-        $bytes = (string) ob_get_clean();
-
-        Storage::disk(self::DISK)->put($path, $bytes);
+        Storage::disk(self::DISK)->put($path, WebpImage::encode($image, self::QUALITY));
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\DayController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\RestoreController;
+use App\Http\Controllers\SeasonImageController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SpreadController;
 use App\Http\Controllers\StatsController;
@@ -64,6 +65,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    Route::get('/seasons/{definition}/{season}/image', [SeasonImageController::class, 'show'])->name('seasons.image');
+    Route::post('/seasons/{definition}/{season}/image', [SeasonImageController::class, 'update'])->name('seasons.image.update');
+    Route::delete('/seasons/{definition}/{season}/image', [SeasonImageController::class, 'destroy'])->name('seasons.image.destroy');
 
     Route::get('/export/backup.json', [ExportController::class, 'json'])->name('export.json');
     Route::get('/export/days.csv', [ExportController::class, 'days'])->name('export.days');

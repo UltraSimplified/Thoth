@@ -27,11 +27,15 @@ export interface SkyData {
     next: { newMoon: SkyDay; fullMoon: SkyDay };
     /** The season today falls in, under the definition chosen in settings. */
     season: {
+        /** The season's key, as "samhain". */
+        key: string;
         name: string;
         /** The name with its year, as "Winter 2026/27". */
         label: string;
         /** The definition's name, as "Meteorological". */
         definition: string;
+        /** The season's image: the member's own, or the standard one. */
+        image: string;
         start: { date: string; label: string };
         end: { date: string; label: string };
         /** Which day of the season today is, counting the opening day as 1. */

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\BirthCardRole;
 use App\Models\Card;
+use App\Season;
 use App\SeasonDefinition;
 use App\Stats\SeasonCalendar;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,7 @@ final class SkyToday
     public function __construct(
         private readonly BirthCards $dateCards,
         private readonly SeasonCalendar $seasons,
+        private readonly SeasonImageStore $seasonImages,
     ) {}
 
     /**
@@ -26,7 +28,7 @@ final class SkyToday
      *     moon: array{sign: string, degree: int},
      *     phase: array{key: string, name: string, waxing: bool, illumination: int, age: float, elongation: float},
      *     next: array{newMoon: array{date: string, label: string, days: int}, fullMoon: array{date: string, label: string, days: int}},
-     *     season: array{name: string, label: string, definition: string, start: array{date: string, label: string}, end: array{date: string, label: string}, day: int, length: int, next: array{name: string, date: string, label: string, days: int}},
+     *     season: array{key: string, name: string, label: string, definition: string, image: string, start: array{date: string, label: string}, end: array{date: string, label: string}, day: int, length: int, next: array{name: string, date: string, label: string, days: int}},
      *     cards: list<array{role: string, name: string, title: string|null, url: string}>
      * }
      */
@@ -64,19 +66,23 @@ final class SkyToday
     }
 
     /**
-     * The season a day falls in, with how far into it the day is and when the next one begins.
+     * The season a day falls in, with how far into it the day is, when the next one begins, and its image: the
+     * member's own, or the standard one.
      *
-     * @return array{name: string, label: string, definition: string, start: array{date: string, label: string}, end: array{date: string, label: string}, day: int, length: int, next: array{name: string, date: string, label: string, days: int}}
+     * @return array{key: string, name: string, label: string, definition: string, image: string, start: array{date: string, label: string}, end: array{date: string, label: string}, day: int, length: int, next: array{name: string, date: string, label: string, days: int}}
      */
     private function seasonOn(CarbonImmutable $today, SeasonDefinition $definition): array
     {
         $season = $this->seasons->seasonOn($today, $definition);
         $next = $this->seasons->seasonOn($season['end']->addDay(), $definition);
+        $key = Season::named($season['name']);
 
         return [
+            'key' => $key->value,
             'name' => $season['name'],
             'label' => $season['label'],
             'definition' => $definition->label(),
+            'image' => $this->seasonImages->url($definition, $key),
             'start' => ['date' => $season['start']->toDateString(), 'label' => $season['start']->translatedFormat('j M Y')],
             'end' => ['date' => $season['end']->toDateString(), 'label' => $season['end']->translatedFormat('j M Y')],
             'day' => (int) $season['start']->diffInDays($today) + 1,

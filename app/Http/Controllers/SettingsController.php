@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateSettingsRequest;
+use App\Season;
 use App\SeasonDefinition;
 use App\Services\AppSettings;
 use App\Services\CardCatalog;
+use App\Services\SeasonImageStore;
 use App\ThemePreference;
 use App\TreePlacementStyle;
 use Carbon\CarbonImmutable;
@@ -16,9 +18,10 @@ use Inertia\Response;
 class SettingsController extends Controller
 {
     /**
-     * The settings page: theme, birth date and the birth cards it produces, season and whether the calendar shows it, Tree placement and excerpts.
+     * The settings page: theme, birth date and the birth cards it produces, season and whether the calendar shows it,
+     * an image for each of the season definition's four seasons (each definition keeps its own), Tree placement and excerpts.
      */
-    public function show(AppSettings $settings, CardCatalog $catalog): Response
+    public function show(AppSettings $settings, CardCatalog $catalog, SeasonImageStore $seasonImages): Response
     {
         return Inertia::render('Settings', [
             'status' => session('status'),
@@ -30,6 +33,13 @@ class SettingsController extends Controller
                 'showExcerpts' => $settings->showExcerpts(),
                 'showSeasonOnCalendar' => $settings->showSeasonOnCalendar(),
             ],
+            'seasonImages' => array_map(fn (Season $season): array => [
+                'definition' => $settings->seasonDefinition()->value,
+                'key' => $season->value,
+                'name' => $season->label(),
+                'image' => $seasonImages->url($settings->seasonDefinition(), $season),
+                'uploaded' => $seasonImages->uploadedUrl($settings->seasonDefinition(), $season) !== null,
+            ], $settings->seasonDefinition()->seasons()),
             'birthCards' => collect($catalog->birthEntries())
                 ->map(fn (array $entry): array => [
                     'role' => $entry['role']->label(),

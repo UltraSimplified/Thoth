@@ -9,6 +9,11 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DeckSeeder;
 use Illuminate\Support\Facades\Date;
 
+/*
+ * The season on Today carries the member's own image of it, if they have one, so a member is signed in.
+ */
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
+
 afterEach(fn () => Date::setTestNow());
 
 function utc(string $moment): CarbonImmutable
@@ -108,12 +113,14 @@ it('gives no cards before the deck has been seeded', function () {
 it('places the day in its season under each definition, with the season that follows', function (SeasonDefinition $definition, array $season) {
     $sky = app(SkyToday::class)->forInstant(CarbonImmutable::parse('2026-12-09 09:00', 'Europe/London'), $definition);
 
-    expect($sky['season'])->toBe($season);
+    expect($sky['season'])->toBe([...$season, 'image' => asset("images/seasons/{$season['image']}")]);
 })->with([
     'meteorological' => [SeasonDefinition::Meteorological, [
+        'key' => 'winter',
         'name' => 'Winter',
         'label' => 'Winter 2026/27',
         'definition' => 'Meteorological',
+        'image' => 'winter.webp',
         'start' => ['date' => '2026-12-01', 'label' => '1 Dec 2026'],
         'end' => ['date' => '2027-02-28', 'label' => '28 Feb 2027'],
         'day' => 9,
@@ -121,9 +128,11 @@ it('places the day in its season under each definition, with the season that fol
         'next' => ['name' => 'Spring', 'date' => '2027-03-01', 'label' => '1 Mar', 'days' => 82],
     ]],
     'astronomical' => [SeasonDefinition::Astronomical, [
+        'key' => 'autumn',
         'name' => 'Autumn',
         'label' => 'Autumn 2026',
         'definition' => 'Astronomical',
+        'image' => 'astronomical-autumn.webp',
         'start' => ['date' => '2026-09-23', 'label' => '23 Sep 2026'],
         'end' => ['date' => '2026-12-20', 'label' => '20 Dec 2026'],
         'day' => 78,
@@ -131,9 +140,11 @@ it('places the day in its season under each definition, with the season that fol
         'next' => ['name' => 'Winter', 'date' => '2026-12-21', 'label' => '21 Dec', 'days' => 12],
     ]],
     'Celtic fire festivals' => [SeasonDefinition::Celtic, [
+        'key' => 'samhain',
         'name' => 'Samhain',
         'label' => 'Samhain 2026/27',
         'definition' => 'Celtic fire festivals',
+        'image' => 'samhain.webp',
         'start' => ['date' => '2026-11-01', 'label' => '1 Nov 2026'],
         'end' => ['date' => '2027-01-31', 'label' => '31 Jan 2027'],
         'day' => 39,

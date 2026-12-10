@@ -5,6 +5,7 @@ import MorningForm from '@/components/day/MorningForm.vue';
 import ReadingSummary from '@/components/day/ReadingSummary.vue';
 import JournalReminder from '@/components/JournalReminder.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import SeasonCard from '@/components/seasons/SeasonCard.vue';
 import SkyCard from '@/components/sky/SkyCard.vue';
 import DaySpreads from '@/components/spreads/DaySpreads.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -30,7 +31,10 @@ const notice = computed(() => page.flash.notice ?? null);
         <JournalReminder v-if="props.showJournalReminder" />
 
         <div class="space-y-10">
-            <SkyCard :sky="props.sky" />
+            <div class="space-y-4">
+                <SeasonCard :season="props.sky.season" />
+                <SkyCard :sky="props.sky" />
+            </div>
 
             <section
                 v-if="props.day?.reading"
