@@ -74,7 +74,7 @@ class RestoreBackupRequest extends FormRequest
             'spreads.*' => ['array', $this->eachCardOnce(...)],
             'spreads.*.date' => ['required', 'date_format:Y-m-d'],
             'spreads.*.started_at' => ['required', 'date_format:'.DATE_ATOM],
-            'spreads.*.significator' => ['required', 'string'],
+            'spreads.*.significator' => ['nullable', 'string'],
             'spreads.*.question' => ['nullable', 'string', 'max:255'],
             'spreads.*.reflection' => ['nullable', 'string', 'max:5000'],
             'spreads.*.cards' => ['present', 'array', 'max:'.count(CelticCrossPosition::cases())],
@@ -105,7 +105,7 @@ class RestoreBackupRequest extends FormRequest
             'spreads' => array_map(fn (array $spread): array => [
                 'date' => $spread['date'],
                 'started_at' => $spread['started_at'],
-                'significator' => $spread['significator'],
+                'significator' => $spread['significator'] ?? null,
                 'question' => $spread['question'] ?? null,
                 'reflection' => $spread['reflection'] ?? null,
                 'cards' => array_map(fn (array $placed): array => [

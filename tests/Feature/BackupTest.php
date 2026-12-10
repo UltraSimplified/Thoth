@@ -232,6 +232,38 @@ it('restores a spread with its cards, answers and paragraph, and rebuilds its in
         ->and($restored->interpretation)->not->toBeNull()->toBe($original->interpretation);
 });
 
+it('restores a spread laid without a starting card, finished when it was started, and exports it again', function () {
+    $backup = json_encode([
+        'version' => 2,
+        'days' => [],
+        'spreads' => [[
+            'date' => '2026-01-11',
+            'started_at' => '2026-01-11T23:00:00+00:00',
+            'significator' => null,
+            'question' => 'How will my life change?',
+            'cards' => array_map(
+                fn (int $position, string $slug): array => ['position' => $position, 'card' => $slug],
+                array_keys(BACKED_UP_SPREAD_CARDS),
+                BACKED_UP_SPREAD_CARDS,
+            ),
+        ]],
+    ]);
+
+    restoreBackup($backup)
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('settings'))
+        ->assertSessionHas('status', 'Restored 0 days, 0 card notes and 1 spreads.');
+
+    $restored = Spread::query()->sole();
+
+    expect($restored->significator_card_id)->toBeNull()
+        ->and($restored->date->toDateString())->toBe('2026-01-11')
+        ->and($restored->completed_at->toIso8601String())->toBe('2026-01-11T23:00:00+00:00')
+        ->and($restored->interpretation['lines'])->toHaveCount(10)
+        ->and($restored->interpretation['summary']['opening'])->toBeNull()
+        ->and($this->get(route('export.json'))->json('spreads.0.significator'))->toBeNull();
+});
+
 it('restores over a spread started at the same time, so restoring twice leaves one copy', function () {
     $spread = recordedSpread();
     $backup = $this->get(route('export.json'))->getContent();

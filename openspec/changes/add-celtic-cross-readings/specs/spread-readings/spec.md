@@ -220,3 +220,8 @@ The JSON backup SHALL include the member's spreads with their date, time started
 
 - **WHEN** a member restores a backup made before spreads existed
 - **THEN** its days and card notes are restored and the member's existing spreads are unchanged
+
+#### Scenario: A spread drawn before the daily record began
+
+- **WHEN** a member restores a backup holding a finished spread with no significator, started at 11pm on 11 January 2026
+- **THEN** the spread is complete as of 11pm that day, its interpretation has no opening from a significator, and it is listed before the member's later spreads

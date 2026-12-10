@@ -167,6 +167,18 @@ it('opens the summary from the significator and names the suit that leads', func
         ->and($summary['lean'])->toBe('Cups hold the most cards (4), so the day leans to feelings and people.');
 });
 
+it('reads a spread laid without a starting card from the ten cards alone', function () {
+    $alone = app(SpreadInterpreter::class)->interpret(null, laidOut(ORDINARY_SPREAD));
+    $onTwoOfWands = interpreted('two-of-wands', ORDINARY_SPREAD);
+
+    expect($alone['summary']['opening'])->toBeNull()
+        ->and($alone['summary']['significator'])->toBeNull()
+        ->and($alone['summary']['lean'])->toBe($onTwoOfWands['summary']['lean'])
+        ->and($onTwoOfWands['lines'][1]['dignity'])->toBe(Dignity::Mixed->value)
+        ->and($alone['lines'][1]['dignity'])->toBe(Dignity::Weakened->value)
+        ->and($alone['lines'][1]['dignityNote'])->toBe('Five of Wands is weakened by its neighbours.');
+});
+
 it('names every suit that shares the lead', function () {
     $summary = interpreted('the-aeon', [
         'two-of-swords', 'three-of-swords', 'four-of-swords', 'two-of-disks', 'three-of-disks',

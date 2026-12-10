@@ -55,9 +55,10 @@ final class DayPage
     }
 
     /**
-     * The Celtic Cross spreads laid on a date, in the order they were started, each linking to its page.
+     * The Celtic Cross spreads laid on a date, in the order they were started, each linking to its page. A spread
+     * laid without a starting card has no significator name.
      *
-     * @return list<array{id: int, url: string, startedAt: string, question: string|null, significatorName: string, complete: bool}>
+     * @return list<array{id: int, url: string, startedAt: string, question: string|null, significatorName: string|null, complete: bool}>
      */
     private function spreadsOn(CarbonImmutable $date): array
     {
@@ -70,7 +71,7 @@ final class DayPage
                 'url' => route('spreads.show', $spread),
                 'startedAt' => $spread->started_at->format('H:i'),
                 'question' => $spread->question,
-                'significatorName' => $spread->significator->name,
+                'significatorName' => $spread->significator?->name,
                 'complete' => $spread->isComplete(),
             ])
             ->all());

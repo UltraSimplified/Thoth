@@ -371,6 +371,31 @@ it('deletes a spread and leaves the day and its reading as they were', function 
     );
 });
 
+it('lays, shows and lists a spread with no starting card', function () {
+    $spread = Spread::factory()
+        ->withoutStartingCard()
+        ->startedAt(CarbonImmutable::parse('2026-01-11 23:00', 'Europe/London'))
+        ->create(['question' => 'How will my life change?']);
+
+    layTen($spread);
+
+    $this->get(route('spreads.show', $spread))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('SpreadShow')
+            ->where('spread.significator', null)
+            ->where('spread.complete', true)
+            ->has('spread.interpretation.lines', 10)
+            ->where('spread.interpretation.summary.opening', null)
+            ->where('spread.interpretation.summary.significator', null)
+        );
+
+    $this->get(route('spreads'))
+        ->assertInertia(fn (Assert $page) => $page->where('spreads.0.significator', null));
+
+    $this->get(route('days.show', '2026-01-11'))
+        ->assertInertia(fn (Assert $page) => $page->where('spreads.0.significatorName', null));
+});
+
 it('lists spreads newest first with their date, question and significator', function () {
     $this->get(route('spreads'))
         ->assertInertia(fn (Assert $page) => $page->component('Spreads')->has('spreads', 0));

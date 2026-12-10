@@ -26,8 +26,9 @@ export interface InterpretationLine {
 export interface SpreadInterpretation {
     lines: InterpretationLine[];
     summary: {
-        opening: string;
-        significator: SpreadCardRef;
+        /** Opens from the significator's meaning; null for a spread laid without a starting card. */
+        opening: string | null;
+        significator: SpreadCardRef | null;
         leadingSuits: Suit[];
         lean: string | null;
         majors: number;
@@ -57,7 +58,8 @@ export interface SpreadData {
     complete: boolean;
     /** The first empty position, lit for the next card, or null once all ten are filled. */
     nextPosition: number | null;
-    significator: CardData;
+    /** The card the spread was laid on, or null for one laid without a starting card. */
+    significator: CardData | null;
     positions: SpreadPosition[];
     interpretation: SpreadInterpretation | null;
 }
@@ -72,7 +74,7 @@ export interface SpreadListEntry {
     significator: Pick<
         CardData,
         'id' | 'slug' | 'name' | 'title' | 'imageUrl' | 'thumbnailUrl'
-    >;
+    > | null;
     /** How many of the ten positions are filled. */
     placed: number;
     complete: boolean;
@@ -84,6 +86,6 @@ export interface DaySpread {
     url: string;
     startedAt: string;
     question: string | null;
-    significatorName: string;
+    significatorName: string | null;
     complete: boolean;
 }

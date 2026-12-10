@@ -50,7 +50,10 @@ const props = withDefaults(
                     </span>
                     <span class="min-w-0 flex-1 break-words text-ink">
                         {{ spread.question ?? 'No question' }}
-                        <span class="text-sm text-muted">
+                        <span
+                            v-if="spread.significatorName"
+                            class="text-sm text-muted"
+                        >
                             · laid on {{ spread.significatorName }}
                         </span>
                     </span>

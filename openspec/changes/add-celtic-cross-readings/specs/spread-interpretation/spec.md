@@ -93,7 +93,7 @@ Each line SHALL say whether its card is strengthened, weakened or mixed by its n
 
 ### Requirement: A summary that opens from the significator
 
-The interpretation SHALL end with a short summary that opens from the significator's meaning. It SHALL then name the suit or suits holding the most of the ten placed cards and what that points to in the day: Wands to drive and work, Cups to feelings and people, Swords to thoughts and friction, Disks to body, money and practical matters.
+The interpretation SHALL end with a short summary that opens from the significator's meaning. A spread laid without a starting card SHALL have no opening, and nothing SHALL lie under positions 1 and 2. It SHALL then name the suit or suits holding the most of the ten placed cards and what that points to in the day: Wands to drive and work, Cups to feelings and people, Swords to thoughts and friction, Disks to body, money and practical matters.
 
 #### Scenario: Cups lead
 

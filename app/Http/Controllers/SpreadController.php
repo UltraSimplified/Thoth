@@ -40,7 +40,7 @@ class SpreadController extends Controller
                 'dateLabel' => $spread->date->translatedFormat('D j M Y'),
                 'startedAt' => $spread->started_at->format('H:i'),
                 'question' => $spread->question,
-                'significator' => (new CardResource($spread->significator))->resolve(),
+                'significator' => $spread->significator === null ? null : (new CardResource($spread->significator))->resolve(),
                 'placed' => $spread->cards_count,
                 'complete' => $spread->isComplete(),
             ]);
@@ -87,7 +87,7 @@ class SpreadController extends Controller
                 'reflection' => $spread->reflection,
                 'complete' => $spread->isComplete(),
                 'nextPosition' => $spread->firstEmptyPosition()?->value,
-                'significator' => $cards->present($spread->significator, $birthRoles),
+                'significator' => $spread->significator === null ? null : $cards->present($spread->significator, $birthRoles),
                 'positions' => array_map(function (CelticCrossPosition $position) use ($placedByPosition, $cards, $birthRoles): array {
                     /** @var SpreadCard|null $placed */
                     $placed = $placedByPosition->get($position->value);

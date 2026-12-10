@@ -37,7 +37,7 @@ const heartOnTop = computed(() => props.spread.nextPosition === 1);
 
 /** The significator and every card already placed: none can be placed again. */
 const unavailableIds = computed(() => [
-    props.spread.significator.id,
+    ...(props.spread.significator ? [props.spread.significator.id] : []),
     ...props.spread.positions.flatMap((position) =>
         position.card ? [position.card.id] : [],
     ),
@@ -154,8 +154,11 @@ const slotWidth = 'w-16 sm:w-20 lg:w-24';
                     class="text-accent underline-offset-2 hover:underline"
                 >
                     {{ props.spread.dateLabel }}</Link
-                >, started {{ props.spread.startedAt }}. Laid on
-                {{ props.spread.significator.name }}.
+                >, started {{ props.spread.startedAt }}.
+                <template v-if="props.spread.significator">
+                    Laid on {{ props.spread.significator.name }}.
+                </template>
+                <template v-else>Laid without a starting card.</template>
             </template>
             <template #actions>
                 <Link
@@ -244,6 +247,7 @@ const slotWidth = 'w-16 sm:w-20 lg:w-24';
                             ]"
                         >
                             <div
+                                v-if="props.spread.significator"
                                 class="absolute inset-0 -translate-x-2.5 -translate-y-2.5"
                                 aria-hidden="true"
                             >
@@ -492,7 +496,9 @@ const slotWidth = 'w-16 sm:w-20 lg:w-24';
                     class="space-y-2 rounded-lg border border-line bg-surface-2 p-4 text-ink"
                 >
                     <h3 class="text-sm font-medium text-muted">In sum</h3>
-                    <p>{{ props.spread.interpretation.summary.opening }}</p>
+                    <p v-if="props.spread.interpretation.summary.opening">
+                        {{ props.spread.interpretation.summary.opening }}
+                    </p>
                     <p v-if="props.spread.interpretation.summary.lean">
                         {{ props.spread.interpretation.summary.lean }}
                     </p>

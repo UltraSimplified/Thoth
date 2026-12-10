@@ -16,19 +16,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * A Celtic Cross laid now and then on top of the day's own card. Kept apart from the daily reading, so it never
- * counts towards the statistics, draw counts or card appearances (see the spread-readings spec).
+ * A Celtic Cross laid now and then on top of the day's own card, or with no starting card when it came in from a
+ * backup. Kept apart from the daily reading, so it never counts towards the statistics, draw counts or card
+ * appearances (see the spread-readings spec).
  *
  * @property int $id
  * @property int $user_id The member this record belongs to
  * @property string $kind
  * @property Carbon $date The day the spread was started; it keeps this date when finished after midnight
  * @property Carbon $started_at When the spread was started; a backup restores over the spread with the same time
- * @property int $significator_card_id The day's main card when the spread was started
+ * @property int|null $significator_card_id The day's main card when the spread was started, or null for a spread laid without one
  * @property string|null $question
  * @property string|null $reflection The member's paragraph after reading the interpretation
  * @property array{lines: list<array<string, mixed>>, summary: array<string, mixed>}|null $interpretation As built when the spread was completed or a card changed
  * @property Carbon|null $completed_at When the tenth position was filled
+ * @property-read Card|null $significator
  */
 #[Fillable(['date', 'started_at', 'significator_card_id', 'question', 'reflection', 'interpretation', 'completed_at'])]
 class Spread extends Model
@@ -55,7 +57,7 @@ class Spread extends Model
     }
 
     /**
-     * The day's main card the spread was laid on.
+     * The day's main card the spread was laid on, if it was laid on one.
      *
      * @return BelongsTo<Card, $this>
      */

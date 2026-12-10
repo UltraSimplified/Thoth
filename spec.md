@@ -43,7 +43,7 @@ The app runs as a web app (Laravel + Vue 3 via Inertia) and is packaged for Andr
 - **Clarifier**: an extra card drawn on the same day to clarify the main card. A reading can have any number of clarifiers, kept in the order drawn.
 - **Card**: one of the 78 cards of the Thoth deck, seeded once with its full attributions (section 3.1).
 - **Theme**: a free-form tag describing the broad theme of a day, added in hindsight (section 4.7). For example, a day about money can be tagged "money".
-- **Spread**: a guided Celtic Cross laid now and then on top of the day's own card, which serves as its significator (section 4.11). Several can be laid on one day. A spread is kept apart from the daily reading: its cards never count towards the statistics, draw counts or a card's appearances.
+- **Spread**: a guided Celtic Cross laid now and then on top of the day's own card, which serves as its significator (section 4.11). One drawn before the daily record began can come in from a backup with no significator. Several can be laid on one day. A spread is kept apart from the daily reading: its cards never count towards the statistics, draw counts or a card's appearances.
 - **Birth cards**: your personal significators calculated from your date of birth, set once in settings (section 4.4).
 
 ### 3.1 Card attributions
@@ -236,7 +236,7 @@ Built once seven months of real days had been brought in, so it could be designe
 Built last in the core log, once every kind of data it covers exists.
 
 - CSV and JSON export of days, readings, jumpers, clarifiers, themes and card notes.
-- The JSON backup also holds the member's Celtic Cross spreads (4.11): each one's date, time started, significator, question, cards by position, rings-true answers and paragraph. It leaves out the interpretation, which restoring rebuilds from the card notes as they are then.
+- The JSON backup also holds the member's Celtic Cross spreads (4.11): each one's date, time started, significator (empty for a spread laid without one), question, cards by position, rings-true answers and paragraph. It leaves out the interpretation, which restoring rebuilds from the card notes as they are then.
 - JSON import for restore from a backup. A day in the backup replaces the member's day with the same date, and a spread replaces the member's spread started at the same time, so restoring twice makes no copies. Backups made before spreads existed (version 1) still restore, and leave the member's spreads alone.
 
 ### 4.11 Celtic Cross spreads
@@ -260,6 +260,7 @@ Some days call for a fuller look than one card gives. A Celtic Cross can be laid
 
 - **Readings → Celtic Cross** lists the member's spreads, newest first, with the date, question and significator; unfinished spreads are marked. "New reading" takes an optional question (up to 255 characters).
 - A spread is always for today and is laid on today's main card, the significator, which the member takes out of the deck before shuffling. With no card logged today, "New reading" goes to Today with a note to log the card first. Several spreads can be laid on one day, and a spread keeps the significator it was started with, even if the daily card changes afterwards. A spread finished after midnight keeps the day it was started.
+- A spread laid without a starting card, such as one drawn before the daily record began, comes in only by restoring a backup whose significator is empty. Restoring marks it complete at the time it was started. Its page and the list say it was laid without a starting card, and nothing lies under positions 1 and 2.
 - The spread page draws the cross and the staff, with the significator under positions 1 and 2, and lights the first empty position. The member picks the card they drew from the same card picker as Today; the significator and cards already placed can't be picked again. Choosing a filled position changes its card, which clears that position's answer and rebuilds the interpretation. On phones the cross sits above the staff.
 - Once all ten are placed, the interpretation appears. Each line has "Rings true" and "Doesn't", saved at once and cleared by choosing the same answer again, and the member can write one paragraph of reflection (up to 5,000 characters).
 - Today and each day's page list that day's spreads, each opening its spread, and Today offers "Lay a Celtic Cross" once the day's card is logged. A spread links back to its day. A spread can be deleted after confirming; the day and its reading are untouched.
@@ -269,11 +270,11 @@ Some days call for a fuller look than one card gives. A Celtic Cross can be laid
 - **One line per position.** Each line names the position, gives the card's meaning and says how its neighbours affect it.
 - **A card's meaning.** The first paragraph of the member's own note on the card (4.2), cut to about 280 characters; otherwise the card's drafted meaning (3.1). Another member's note is never used.
 - **Elemental dignity.** Each card counts as its element: the suit's for pips and courts, the sign's or element's for the zodiacal and elemental Majors, and none for the seven planetary Majors. Fire and Water weaken each other, as do Air and Earth; every other pairing, the same element included, strengthens. A card is strengthened or weakened by whichever happens more often among its neighbours, and mixed on a tie. The neighbours are fixed by the layout:
-    - The significator lies under positions 1 and 2.
+    - The significator, when there is one, lies under positions 1 and 2.
     - Position 1 also touches positions 2 to 6.
     - Positions 3 to 6 each touch position 1 only.
     - In the staff, each of 7 to 10 touches the positions directly above and below it.
-- **Summary.** Opens from the significator's meaning, then names the suit or suits holding the most of the ten cards: Wands point to drive and work, Cups to feelings and people, Swords to thoughts and friction, Disks to body, money and practical matters.
+- **Summary.** Opens from the significator's meaning, when there is one, then names the suit or suits holding the most of the ten cards: Wands point to drive and work, Cups to feelings and people, Swords to thoughts and friction, Disks to body, money and practical matters.
 - **Unusual balance.** The summary also says when the ten cards hold a count that chance gives less than one time in twenty: six or more Majors (about 3.5%, an unusually weighty day), no Majors (about 3.6%, an unusually light one), or five or more of one suit (about 2.1%, a strong lean to that suit).
 - **Kept as shown.** The interpretation is stored with the spread and rebuilt only when one of its cards is changed, so editing a card note later never rewrites a past reading.
 

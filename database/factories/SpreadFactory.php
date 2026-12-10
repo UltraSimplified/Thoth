@@ -9,6 +9,7 @@ use App\Models\Spread;
 use App\Models\SpreadCard;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -50,6 +51,14 @@ class SpreadFactory extends Factory
     }
 
     /**
+     * A spread laid without a starting card, as one restored from before the member kept a daily record.
+     */
+    public function withoutStartingCard(): static
+    {
+        return $this->state(fn (): array => ['significator_card_id' => null]);
+    }
+
+    /**
      * A spread with all ten positions filled by distinct cards other than the significator. The interpretation is
      * left empty: build one through SpreadWriter when a test needs it.
      */
@@ -58,7 +67,7 @@ class SpreadFactory extends Factory
         return $this->state(fn (): array => ['completed_at' => CarbonImmutable::now()])
             ->afterCreating(function (Spread $spread): void {
                 $cardIds = Card::query()
-                    ->whereKeyNot($spread->significator_card_id)
+                    ->when($spread->significator_card_id !== null, fn (Builder $cards) => $cards->whereKeyNot($spread->significator_card_id))
                     ->inRandomOrder()
                     ->limit(count(CelticCrossPosition::cases()))
                     ->pluck('id')

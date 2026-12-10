@@ -11,9 +11,9 @@ use InvalidArgumentException;
 /**
  * Builds the interpretation of a completed Celtic Cross inside the app, with no outside service: a line for each
  * position, from what the position means for the day, what the card means to the member and how its neighbours
- * affect it by element; then a summary that opens from the significator, names where the day's weight falls by
- * suit, and says when the balance of the ten cards is one chance would rarely give (see the
- * spread-interpretation spec).
+ * affect it by element; then a summary that opens from the significator, if the spread was laid on one, names
+ * where the day's weight falls by suit, and says when the balance of the ten cards is one chance would rarely give
+ * (see the spread-interpretation spec).
  *
  * The result is kept on the spread as it was built, so a later edit to a card note never rewrites a past reading.
  */
@@ -56,13 +56,14 @@ final class SpreadInterpreter
     /**
      * Interpret a spread with all ten positions filled.
      *
+     * @param  Card|null  $significator  the card the spread was laid on, or null for one laid without a starting card
      * @param  array<int, Card>  $cardsByPosition  the ten placed cards, keyed by position number
      * @return array{
      *     lines: list<array{position: int, label: string, card: array{id: int, slug: string, name: string}, opening: string, meaning: string|null, meaningSource: string, dignity: string|null, dignityNote: string|null}>,
-     *     summary: array{opening: string, significator: array{id: int, slug: string, name: string}, leadingSuits: list<string>, lean: string|null, majors: int, balance: list<string>}
+     *     summary: array{opening: string|null, significator: array{id: int, slug: string, name: string}|null, leadingSuits: list<string>, lean: string|null, majors: int, balance: list<string>}
      * }
      */
-    public function interpret(Card $significator, array $cardsByPosition): array
+    public function interpret(?Card $significator, array $cardsByPosition): array
     {
         foreach (CelticCrossPosition::cases() as $position) {
             if (! isset($cardsByPosition[$position->value])) {
@@ -110,7 +111,7 @@ final class SpreadInterpreter
      * @param  array<int, Card>  $cardsByPosition
      * @return array{position: int, label: string, card: array{id: int, slug: string, name: string}, opening: string, meaning: string|null, meaningSource: string, dignity: string|null, dignityNote: string|null}
      */
-    private function line(CelticCrossPosition $position, Card $significator, array $cardsByPosition): array
+    private function line(CelticCrossPosition $position, ?Card $significator, array $cardsByPosition): array
     {
         $card = $cardsByPosition[$position->value];
         $meaning = $this->meaningOf($card);
@@ -120,7 +121,7 @@ final class SpreadInterpreter
             $position->neighbours(),
         );
 
-        if ($position->neighboursSignificator()) {
+        if ($significator !== null && $position->neighboursSignificator()) {
             $neighbours[] = $significator;
         }
 
@@ -139,13 +140,16 @@ final class SpreadInterpreter
     }
 
     /**
+     * The summary opens from the significator's meaning; a spread laid without one has no opening.
+     *
      * @param  list<Card>  $placed
-     * @return array{opening: string, significator: array{id: int, slug: string, name: string}, leadingSuits: list<string>, lean: string|null, majors: int, balance: list<string>}
+     * @return array{opening: string|null, significator: array{id: int, slug: string, name: string}|null, leadingSuits: list<string>, lean: string|null, majors: int, balance: list<string>}
      */
-    private function summary(Card $significator, array $placed): array
+    private function summary(?Card $significator, array $placed): array
     {
-        $meaning = $this->meaningOf($significator)['text'];
-        $opening = trim("The day's own card is {$significator->name}. ".($meaning ?? ''));
+        $opening = $significator === null
+            ? null
+            : trim("The day's own card is {$significator->name}. ".($this->meaningOf($significator)['text'] ?? ''));
 
         $majors = count(array_filter($placed, fn (Card $card): bool => $card->isMajor()));
 
@@ -159,7 +163,7 @@ final class SpreadInterpreter
 
         return [
             'opening' => $opening,
-            'significator' => $this->cardSummary($significator),
+            'significator' => $significator === null ? null : $this->cardSummary($significator),
             'leadingSuits' => $leadingSuits,
             'lean' => $this->lean($leadingSuits, $most),
             'majors' => $majors,

@@ -139,14 +139,14 @@ final class BackupExporter
     }
 
     /**
-     * @return array{date: string, started_at: string, significator: string, question: ?string, reflection: ?string, cards: list<array{position: int, card: string, rings_true: ?bool}>}
+     * @return array{date: string, started_at: string, significator: ?string, question: ?string, reflection: ?string, cards: list<array{position: int, card: string, rings_true: ?bool}>}
      */
     private function spreadToArray(Spread $spread): array
     {
         return [
             'date' => $spread->date->toDateString(),
             'started_at' => $spread->started_at->toIso8601String(),
-            'significator' => $spread->significator->slug,
+            'significator' => $spread->significator?->slug,
             'question' => $spread->question,
             'reflection' => $spread->reflection,
             'cards' => array_values($spread->cards->map(fn (SpreadCard $placed): array => [

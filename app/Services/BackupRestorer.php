@@ -87,7 +87,7 @@ final class BackupRestorer
      * ten cards is complete, counted from when it was started (the backup does not hold when it was finished),
      * and its interpretation is rebuilt from the card notes as they are now, after the backup's notes are restored.
      *
-     * @param  array{date: string, started_at: string, significator: string, question: ?string, reflection: ?string, cards: list<array{position: int, card: string, rings_true: ?bool}>}  $entry
+     * @param  array{date: string, started_at: string, significator: ?string, question: ?string, reflection: ?string, cards: list<array{position: int, card: string, rings_true: ?bool}>}  $entry
      * @param  array<string, int>  $cardIds
      */
     private function restoreSpread(array $entry, array $cardIds): void
@@ -102,7 +102,7 @@ final class BackupRestorer
         $spread = Spread::query()->create([
             'date' => $entry['date'],
             'started_at' => $startedAt,
-            'significator_card_id' => $cardIds[$entry['significator']],
+            'significator_card_id' => $entry['significator'] === null ? null : $cardIds[$entry['significator']],
             'question' => $entry['question'],
             'reflection' => $entry['reflection'],
         ]);
@@ -144,7 +144,10 @@ final class BackupRestorer
         }
 
         foreach ($backup['spreads'] as $entry) {
-            $slugs[] = $entry['significator'];
+            if ($entry['significator'] !== null) {
+                $slugs[] = $entry['significator'];
+            }
+
             array_push($slugs, ...array_column($entry['cards'], 'card'));
         }
 

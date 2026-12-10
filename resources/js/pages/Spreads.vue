@@ -81,8 +81,14 @@ function start(): void {
                 >
                     <div class="w-12 shrink-0">
                         <CardImage
+                            v-if="spread.significator"
                             :card="spread.significator"
                             size="thumbnail"
+                        />
+                        <div
+                            v-else
+                            class="aspect-[3/5] w-full rounded-md border border-dashed border-line"
+                            aria-hidden="true"
                         />
                     </div>
                     <div class="min-w-0 flex-1">
@@ -93,7 +99,11 @@ function start(): void {
                             {{ spread.question ?? 'No question' }}
                         </p>
                         <p class="text-sm text-muted">
-                            Laid on {{ spread.significator.name }}
+                            {{
+                                spread.significator
+                                    ? `Laid on ${spread.significator.name}`
+                                    : 'Laid without a starting card'
+                            }}
                         </p>
                     </div>
                     <span
