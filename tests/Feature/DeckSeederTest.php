@@ -6,6 +6,7 @@ use App\Sephira;
 use App\Services\MemberDeck;
 use App\Suit;
 use Database\Seeders\DeckSeeder;
+use Illuminate\Support\Str;
 
 beforeEach(fn () => $this->seed(DeckSeeder::class));
 
@@ -70,7 +71,23 @@ it('gives every card its own thothreadings page', function () {
     $urls = Card::pluck('thothreadings_url');
 
     expect($urls->unique())->toHaveCount(78)
-        ->and($urls->every(fn (string $url): bool => str_starts_with($url, 'https://thothreadings.com/blog/')))->toBeTrue();
+        ->and($urls->every(fn (string $url): bool => Str::isMatch('#^https://thothreadings\.com/[a-z-]+/$#', $url)))->toBeTrue();
+});
+
+it('links each minor arcana card to the page of the same name', function () {
+    $mislinked = Card::where('arcana', 'minor')->get()
+        ->reject(fn (Card $card): bool => Str::isMatch('#/'.$card->slug.'(-[a-z]+)?/$#', $card->thothreadings_url));
+
+    expect($mislinked->pluck('name')->all())->toBe([]);
+});
+
+it('updates the links of already-seeded cards when run again', function () {
+    Card::query()->update(['thothreadings_url' => 'https://thothreadings.com/blog/an-old-page/']);
+
+    $this->seed(DeckSeeder::class);
+
+    expect(Card::where('slug', 'the-magus')->sole()->thothreadings_url)->toBe('https://thothreadings.com/the-magician-the-magus/')
+        ->and(Card::where('thothreadings_url', 'like', '%/blog/%')->count())->toBe(0);
 });
 
 it('gives every card a drafted meaning of one or two lines', function () {

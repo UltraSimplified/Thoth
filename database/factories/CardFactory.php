@@ -30,7 +30,7 @@ class CardFactory extends Factory
             'rank' => 'two',
             'number' => 2,
             'element' => 'fire',
-            'thothreadings_url' => 'https://thothreadings.com/blog/'.Str::slug($name).'/',
+            'thothreadings_url' => 'https://thothreadings.com/'.Str::slug($name).'/',
         ];
     }
 

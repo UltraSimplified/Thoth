@@ -35,13 +35,15 @@ it('reports each card page that no longer resolves and fails', function () {
 
 it('retries a link that refuses HEAD with GET', function () {
     Http::fake([
-        'thothreadings.com/blog/the-aeon*' => Http::sequence()
+        'thothreadings.com/xx-the-aeon/' => Http::sequence()
             ->push('', 405)
             ->push('', 200),
         '*' => Http::response('', 200),
     ]);
 
     $this->artisan('cards:verify-links')->assertExitCode(0);
+
+    Http::assertSent(fn ($request) => $request->method() === 'GET');
 });
 
 /**

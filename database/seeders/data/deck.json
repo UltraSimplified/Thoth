@@ -25,7 +25,7 @@
                 "from": "kether",
                 "to": "chokmah"
             },
-            "url": "https://thothreadings.com/blog/0-the-fool/"
+            "url": "https://thothreadings.com/the-fool/"
         },
         {
             "slug": "the-magus",
@@ -51,7 +51,7 @@
                 "from": "kether",
                 "to": "binah"
             },
-            "url": "https://thothreadings.com/blog/i-the-magician/"
+            "url": "https://thothreadings.com/the-magician-the-magus/"
         },
         {
             "slug": "the-priestess",
@@ -77,7 +77,7 @@
                 "from": "kether",
                 "to": "tiphareth"
             },
-            "url": "https://thothreadings.com/blog/ii-the-high-priestess/"
+            "url": "https://thothreadings.com/the-priestess-ii-the-high-priestess/"
         },
         {
             "slug": "the-empress",
@@ -103,7 +103,7 @@
                 "from": "chokmah",
                 "to": "binah"
             },
-            "url": "https://thothreadings.com/blog/iii-the-empress/"
+            "url": "https://thothreadings.com/iii-the-empress/"
         },
         {
             "slug": "the-emperor",
@@ -129,7 +129,7 @@
                 "from": "netzach",
                 "to": "yesod"
             },
-            "url": "https://thothreadings.com/blog/iv-the-emperor/"
+            "url": "https://thothreadings.com/iv-the-emperor/"
         },
         {
             "slug": "the-hierophant",
@@ -155,7 +155,7 @@
                 "from": "chokmah",
                 "to": "chesed"
             },
-            "url": "https://thothreadings.com/blog/v-the-hierophant/"
+            "url": "https://thothreadings.com/v-the-hierophant/"
         },
         {
             "slug": "the-lovers",
@@ -181,7 +181,7 @@
                 "from": "binah",
                 "to": "tiphareth"
             },
-            "url": "https://thothreadings.com/blog/vi-the-lovers/"
+            "url": "https://thothreadings.com/vi-the-lovers/"
         },
         {
             "slug": "the-chariot",
@@ -207,7 +207,7 @@
                 "from": "binah",
                 "to": "geburah"
             },
-            "url": "https://thothreadings.com/blog/vii-the-chariot/"
+            "url": "https://thothreadings.com/vii-the-chariot/"
         },
         {
             "slug": "adjustment",
@@ -233,7 +233,7 @@
                 "from": "geburah",
                 "to": "tiphareth"
             },
-            "url": "https://thothreadings.com/blog/viii-adjustment/"
+            "url": "https://thothreadings.com/viii-adjustment/"
         },
         {
             "slug": "the-hermit",
@@ -259,7 +259,7 @@
                 "from": "chesed",
                 "to": "tiphareth"
             },
-            "url": "https://thothreadings.com/blog/ix-the-hermit/"
+            "url": "https://thothreadings.com/ix-the-hermit/"
         },
         {
             "slug": "fortune",
@@ -285,7 +285,7 @@
                 "from": "chesed",
                 "to": "netzach"
             },
-            "url": "https://thothreadings.com/blog/x-the-wheel-of-fortune/"
+            "url": "https://thothreadings.com/x-the-wheel-of-fortune/"
         },
         {
             "slug": "lust",
@@ -311,7 +311,7 @@
                 "from": "chesed",
                 "to": "geburah"
             },
-            "url": "https://thothreadings.com/blog/xi-the-passion-lust/"
+            "url": "https://thothreadings.com/xi-the-passion/"
         },
         {
             "slug": "the-hanged-man",
@@ -337,7 +337,7 @@
                 "from": "geburah",
                 "to": "hod"
             },
-            "url": "https://thothreadings.com/blog/xii-the-hanged-man/"
+            "url": "https://thothreadings.com/xii-the-hanged-man/"
         },
         {
             "slug": "death",
@@ -363,7 +363,7 @@
                 "from": "tiphareth",
                 "to": "netzach"
             },
-            "url": "https://thothreadings.com/blog/xiii-the-death/"
+            "url": "https://thothreadings.com/xiii-the-death/"
         },
         {
             "slug": "art",
@@ -389,7 +389,7 @@
                 "from": "tiphareth",
                 "to": "yesod"
             },
-            "url": "https://thothreadings.com/blog/xiv-the-art/"
+            "url": "https://thothreadings.com/xiv-the-art-alchemy/"
         },
         {
             "slug": "the-devil",
@@ -415,7 +415,7 @@
                 "from": "tiphareth",
                 "to": "hod"
             },
-            "url": "https://thothreadings.com/blog/xv-the-devil/"
+            "url": "https://thothreadings.com/xv-the-devil/"
         },
         {
             "slug": "the-tower",
@@ -441,7 +441,7 @@
                 "from": "netzach",
                 "to": "hod"
             },
-            "url": "https://thothreadings.com/blog/xvi-the-tower/"
+            "url": "https://thothreadings.com/xvi-the-tower/"
         },
         {
             "slug": "the-star",
@@ -467,7 +467,7 @@
                 "from": "chokmah",
                 "to": "tiphareth"
             },
-            "url": "https://thothreadings.com/blog/xvii-the-star/"
+            "url": "https://thothreadings.com/xvii-the-star/"
         },
         {
             "slug": "the-moon",
@@ -493,7 +493,7 @@
                 "from": "netzach",
                 "to": "malkuth"
             },
-            "url": "https://thothreadings.com/blog/xviii-the-moon/"
+            "url": "https://thothreadings.com/xviii-the-moon/"
         },
         {
             "slug": "the-sun",
@@ -519,7 +519,7 @@
                 "from": "hod",
                 "to": "yesod"
             },
-            "url": "https://thothreadings.com/blog/xix-the-sun/"
+            "url": "https://thothreadings.com/xix-the-sun/"
         },
         {
             "slug": "the-aeon",
@@ -545,7 +545,7 @@
                 "from": "hod",
                 "to": "malkuth"
             },
-            "url": "https://thothreadings.com/blog/xx-the-aeon/"
+            "url": "https://thothreadings.com/xx-the-aeon/"
         },
         {
             "slug": "the-universe",
@@ -571,7 +571,7 @@
                 "from": "yesod",
                 "to": "malkuth"
             },
-            "url": "https://thothreadings.com/blog/xxi-the-universe/"
+            "url": "https://thothreadings.com/xxi-the-universe/"
         },
 
         {
@@ -592,7 +592,7 @@
             "zodiac_span": null,
             "quadrant": "Cancer-Leo-Virgo, above the North Pole (Asia)",
             "tree": { "type": "sephira", "sephira": "kether" },
-            "url": "https://thothreadings.com/blog/ace-of-wands/"
+            "url": "https://thothreadings.com/ace-of-wands/"
         },
         {
             "slug": "two-of-wands",
@@ -612,7 +612,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/two-of-wands-dominion/"
+            "url": "https://thothreadings.com/two-of-wands-dominion/"
         },
         {
             "slug": "three-of-wands",
@@ -632,7 +632,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/the-three-of-wands/"
+            "url": "https://thothreadings.com/three-of-wands-virtue/"
         },
         {
             "slug": "four-of-wands",
@@ -652,7 +652,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chesed" },
-            "url": "https://thothreadings.com/blog/four-of-wands-completion/"
+            "url": "https://thothreadings.com/four-of-wands-completion/"
         },
         {
             "slug": "five-of-wands",
@@ -672,7 +672,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "geburah" },
-            "url": "https://thothreadings.com/blog/five-of-wands-strife/"
+            "url": "https://thothreadings.com/five-of-wands-strife/"
         },
         {
             "slug": "six-of-wands",
@@ -692,7 +692,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/six-of-wands-victory/"
+            "url": "https://thothreadings.com/six-of-wands-victory/"
         },
         {
             "slug": "seven-of-wands",
@@ -712,7 +712,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "netzach" },
-            "url": "https://thothreadings.com/blog/seven-of-wands-valour/"
+            "url": "https://thothreadings.com/seven-of-wands-valour/"
         },
         {
             "slug": "eight-of-wands",
@@ -732,7 +732,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "hod" },
-            "url": "https://thothreadings.com/blog/eight-of-wands-swiftness/"
+            "url": "https://thothreadings.com/eight-of-wands-swiftness/"
         },
         {
             "slug": "nine-of-wands",
@@ -752,7 +752,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "yesod" },
-            "url": "https://thothreadings.com/blog/nine-of-wands-strength/"
+            "url": "https://thothreadings.com/nine-of-wands-strength/"
         },
         {
             "slug": "ten-of-wands",
@@ -772,7 +772,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/ten-of-wands-oppression/"
+            "url": "https://thothreadings.com/ten-of-wands-oppression/"
         },
         {
             "slug": "princess-of-wands",
@@ -792,7 +792,7 @@
             "zodiac_span": null,
             "quadrant": "Cancer-Leo-Virgo, above the North Pole (Asia)",
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/princess-of-wands/"
+            "url": "https://thothreadings.com/princess-of-wands/"
         },
         {
             "slug": "prince-of-wands",
@@ -812,7 +812,7 @@
             "zodiac_span": { "from": "Cancer", "to": "Leo" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/prince-of-wands/"
+            "url": "https://thothreadings.com/prince-of-wands/"
         },
         {
             "slug": "queen-of-wands",
@@ -832,7 +832,7 @@
             "zodiac_span": { "from": "Pisces", "to": "Aries" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/queen-of-wands/"
+            "url": "https://thothreadings.com/queen-of-wands/"
         },
         {
             "slug": "knight-of-wands",
@@ -852,7 +852,7 @@
             "zodiac_span": { "from": "Scorpio", "to": "Sagittarius" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/knight-of-wands/"
+            "url": "https://thothreadings.com/knight-of-wands/"
         },
 
         {
@@ -873,7 +873,7 @@
             "zodiac_span": null,
             "quadrant": "Libra-Scorpio-Sagittarius, above the North Pole (The Pacific)",
             "tree": { "type": "sephira", "sephira": "kether" },
-            "url": "https://thothreadings.com/blog/ace-of-cups/"
+            "url": "https://thothreadings.com/ace-of-cups/"
         },
         {
             "slug": "two-of-cups",
@@ -893,7 +893,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/two-of-cups-love/"
+            "url": "https://thothreadings.com/two-of-cups-love/"
         },
         {
             "slug": "three-of-cups",
@@ -913,7 +913,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/three-of-cups-abundance/"
+            "url": "https://thothreadings.com/three-of-cups-abundance/"
         },
         {
             "slug": "four-of-cups",
@@ -933,7 +933,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chesed" },
-            "url": "https://thothreadings.com/blog/four-of-cups-luxury/"
+            "url": "https://thothreadings.com/four-of-cups-luxury/"
         },
         {
             "slug": "five-of-cups",
@@ -953,7 +953,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "geburah" },
-            "url": "https://thothreadings.com/blog/five-of-cups-disappointment/"
+            "url": "https://thothreadings.com/five-of-cups-disappointment/"
         },
         {
             "slug": "six-of-cups",
@@ -973,7 +973,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/six-of-cups-pleasure/"
+            "url": "https://thothreadings.com/six-of-cups-pleasure/"
         },
         {
             "slug": "seven-of-cups",
@@ -993,7 +993,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "netzach" },
-            "url": "https://thothreadings.com/blog/seven-of-cups-debauch/"
+            "url": "https://thothreadings.com/seven-of-cups-debauch/"
         },
         {
             "slug": "eight-of-cups",
@@ -1013,7 +1013,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "hod" },
-            "url": "https://thothreadings.com/blog/eight-of-cups-indolence/"
+            "url": "https://thothreadings.com/eight-of-cups-indolence/"
         },
         {
             "slug": "nine-of-cups",
@@ -1033,7 +1033,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "yesod" },
-            "url": "https://thothreadings.com/blog/nine-of-cups-happiness/"
+            "url": "https://thothreadings.com/nine-of-cups-happiness/"
         },
         {
             "slug": "ten-of-cups",
@@ -1053,7 +1053,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/ten-of-cups-satiety/"
+            "url": "https://thothreadings.com/ten-of-cups-satiety/"
         },
         {
             "slug": "princess-of-cups",
@@ -1073,7 +1073,7 @@
             "zodiac_span": null,
             "quadrant": "Libra-Scorpio-Sagittarius, above the North Pole (The Pacific)",
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/princess-of-cups/"
+            "url": "https://thothreadings.com/princess-of-cups/"
         },
         {
             "slug": "prince-of-cups",
@@ -1093,7 +1093,7 @@
             "zodiac_span": { "from": "Libra", "to": "Scorpio" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/prince-of-cups/"
+            "url": "https://thothreadings.com/prince-of-cups/"
         },
         {
             "slug": "queen-of-cups",
@@ -1113,7 +1113,7 @@
             "zodiac_span": { "from": "Gemini", "to": "Cancer" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/queen-of-cups/"
+            "url": "https://thothreadings.com/queen-of-cups/"
         },
         {
             "slug": "knight-of-cups",
@@ -1133,7 +1133,7 @@
             "zodiac_span": { "from": "Aquarius", "to": "Pisces" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/knight-of-cups/"
+            "url": "https://thothreadings.com/knight-of-cups/"
         },
 
         {
@@ -1154,7 +1154,7 @@
             "zodiac_span": null,
             "quadrant": "Capricorn-Aquarius-Pisces, above the North Pole (The Americas)",
             "tree": { "type": "sephira", "sephira": "kether" },
-            "url": "https://thothreadings.com/blog/ace-of-swords/"
+            "url": "https://thothreadings.com/ace-of-swords/"
         },
         {
             "slug": "two-of-swords",
@@ -1174,7 +1174,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/two-of-swords-peace/"
+            "url": "https://thothreadings.com/two-of-swords-peace/"
         },
         {
             "slug": "three-of-swords",
@@ -1194,7 +1194,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/three-of-swords-sorrow/"
+            "url": "https://thothreadings.com/three-of-swords-sorrow/"
         },
         {
             "slug": "four-of-swords",
@@ -1214,7 +1214,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chesed" },
-            "url": "https://thothreadings.com/blog/four-of-swords-truce/"
+            "url": "https://thothreadings.com/four-of-swords-truce/"
         },
         {
             "slug": "five-of-swords",
@@ -1234,7 +1234,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "geburah" },
-            "url": "https://thothreadings.com/blog/five-of-swords-defeat/"
+            "url": "https://thothreadings.com/five-of-swords-defeat/"
         },
         {
             "slug": "six-of-swords",
@@ -1254,7 +1254,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/six-of-swords-science/"
+            "url": "https://thothreadings.com/six-of-swords-science/"
         },
         {
             "slug": "seven-of-swords",
@@ -1274,7 +1274,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "netzach" },
-            "url": "https://thothreadings.com/blog/seven-of-swords-futility/"
+            "url": "https://thothreadings.com/seven-of-swords-futility/"
         },
         {
             "slug": "eight-of-swords",
@@ -1294,7 +1294,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "hod" },
-            "url": "https://thothreadings.com/blog/eight-of-swords-interference/"
+            "url": "https://thothreadings.com/eight-of-swords-interference/"
         },
         {
             "slug": "nine-of-swords",
@@ -1314,7 +1314,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "yesod" },
-            "url": "https://thothreadings.com/blog/nine-of-swords-cruelty/"
+            "url": "https://thothreadings.com/nine-of-swords-cruelty/"
         },
         {
             "slug": "ten-of-swords",
@@ -1334,7 +1334,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/ten-of-swords-ruin/"
+            "url": "https://thothreadings.com/ten-of-swords-ruin/"
         },
         {
             "slug": "princess-of-swords",
@@ -1354,7 +1354,7 @@
             "zodiac_span": null,
             "quadrant": "Capricorn-Aquarius-Pisces, above the North Pole (The Americas)",
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/princess-of-swords/"
+            "url": "https://thothreadings.com/princess-of-swords/"
         },
         {
             "slug": "prince-of-swords",
@@ -1374,7 +1374,7 @@
             "zodiac_span": { "from": "Capricorn", "to": "Aquarius" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/prince-of-swords/"
+            "url": "https://thothreadings.com/prince-of-swords/"
         },
         {
             "slug": "queen-of-swords",
@@ -1394,7 +1394,7 @@
             "zodiac_span": { "from": "Virgo", "to": "Libra" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/queen-of-swords/"
+            "url": "https://thothreadings.com/queen-of-swords/"
         },
         {
             "slug": "knight-of-swords",
@@ -1414,7 +1414,7 @@
             "zodiac_span": { "from": "Taurus", "to": "Gemini" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/knight-of-swords/"
+            "url": "https://thothreadings.com/knight-of-swords/"
         },
 
         {
@@ -1435,7 +1435,7 @@
             "zodiac_span": null,
             "quadrant": "Aries-Taurus-Gemini, above the North Pole (Europe and Africa)",
             "tree": { "type": "sephira", "sephira": "kether" },
-            "url": "https://thothreadings.com/blog/ace-of-disks/"
+            "url": "https://thothreadings.com/ace-of-disks/"
         },
         {
             "slug": "two-of-disks",
@@ -1455,7 +1455,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/two-of-disks-change/"
+            "url": "https://thothreadings.com/two-of-disks-change/"
         },
         {
             "slug": "three-of-disks",
@@ -1475,7 +1475,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/three-of-disks-works/"
+            "url": "https://thothreadings.com/three-of-disks-works/"
         },
         {
             "slug": "four-of-disks",
@@ -1495,7 +1495,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chesed" },
-            "url": "https://thothreadings.com/blog/four-of-disks-power/"
+            "url": "https://thothreadings.com/four-of-disks-power/"
         },
         {
             "slug": "five-of-disks",
@@ -1515,7 +1515,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "geburah" },
-            "url": "https://thothreadings.com/blog/five-of-disks-worry/"
+            "url": "https://thothreadings.com/five-of-disks-worry/"
         },
         {
             "slug": "six-of-disks",
@@ -1535,7 +1535,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/six-of-disks-success/"
+            "url": "https://thothreadings.com/six-of-disks-success/"
         },
         {
             "slug": "seven-of-disks",
@@ -1555,7 +1555,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "netzach" },
-            "url": "https://thothreadings.com/blog/seven-of-disks-failure/"
+            "url": "https://thothreadings.com/seven-of-disks-failure/"
         },
         {
             "slug": "eight-of-disks",
@@ -1575,7 +1575,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "hod" },
-            "url": "https://thothreadings.com/blog/eight-of-disks-prudence/"
+            "url": "https://thothreadings.com/eight-of-disks-prudence/"
         },
         {
             "slug": "nine-of-disks",
@@ -1595,7 +1595,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "yesod" },
-            "url": "https://thothreadings.com/blog/nine-of-disks-gain/"
+            "url": "https://thothreadings.com/nine-of-disks-gain/"
         },
         {
             "slug": "ten-of-disks",
@@ -1615,7 +1615,7 @@
             "zodiac_span": null,
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/ten-of-disks-wealth/"
+            "url": "https://thothreadings.com/ten-of-disks-wealth/"
         },
         {
             "slug": "princess-of-disks",
@@ -1635,7 +1635,7 @@
             "zodiac_span": null,
             "quadrant": "Aries-Taurus-Gemini, above the North Pole (Europe and Africa)",
             "tree": { "type": "sephira", "sephira": "malkuth" },
-            "url": "https://thothreadings.com/blog/princess-of-disks/"
+            "url": "https://thothreadings.com/princess-of-disks/"
         },
         {
             "slug": "prince-of-disks",
@@ -1655,7 +1655,7 @@
             "zodiac_span": { "from": "Aries", "to": "Taurus" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "tiphareth" },
-            "url": "https://thothreadings.com/blog/prince-of-disks/"
+            "url": "https://thothreadings.com/prince-of-disks/"
         },
         {
             "slug": "queen-of-disks",
@@ -1675,7 +1675,7 @@
             "zodiac_span": { "from": "Sagittarius", "to": "Capricorn" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "binah" },
-            "url": "https://thothreadings.com/blog/queen-of-disks/"
+            "url": "https://thothreadings.com/queen-of-disks/"
         },
         {
             "slug": "knight-of-disks",
@@ -1695,7 +1695,7 @@
             "zodiac_span": { "from": "Leo", "to": "Virgo" },
             "quadrant": null,
             "tree": { "type": "sephira", "sephira": "chokmah" },
-            "url": "https://thothreadings.com/blog/knight-of-disks/"
+            "url": "https://thothreadings.com/knight-of-disks/"
         }
     ]
 }
